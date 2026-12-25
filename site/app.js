@@ -24,10 +24,11 @@ function svg(w, h, d, cls) {
 }
 
 /* ---------- état et données ---------- */
-const S = { events: [], assets: [], news: [], meta: {}, tab: store.get("tab", "semaine"), cat: "tout", open: null, asset: null, range: "1A", vs: "", newsCat: "tout", busy: false };
+const S = { events: [], assets: [], news: [], meta: {}, ia: { brief: null, events: {} }, tab: store.get("tab", "semaine"), cat: "tout", open: null, asset: null, range: "1A", vs: "", newsCat: "tout", busy: false };
 const lastVisit = store.get("visit", null);
 store.set("visit", new Date().toISOString());
-const FILES = ["events", "assets", "news", "meta"];
+const FILES = ["events", "assets", "news", "meta", "ia"];
+const NO_IA = { brief: null, events: {} };
 const DC = "sisme-data";
 async function cached(path) { try { const r = await (await caches.open(DC)).match("data/" + path); return r ? await r.json() : null; } catch { return null; } }
 async function online(path) {
@@ -40,9 +41,10 @@ async function online(path) {
 async function load(first) {
   if (first) {
     const old = await Promise.all(FILES.map(f => cached(f + ".json")));
+    old[4] = old[4] || NO_IA;
     if (old.every(Boolean)) { FILES.forEach((f, i) => S[f] = old[i]); render(); }
   }
-  const fresh = await Promise.all(FILES.map(f => online(f + ".json")));
+  const fresh = await Promise.all(FILES.map(f => f === "ia" ? online("ia.json").catch(async () => await cached("ia.json") || NO_IA) : online(f + ".json")));
   const changed = JSON.stringify(fresh) !== JSON.stringify(FILES.map(f => S[f]));
   FILES.forEach((f, i) => S[f] = fresh[i]);
   prices.clear();
@@ -71,6 +73,7 @@ const pct = v => (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v)) + " %";
 const big = v => v >= 1e9 ? nf(v / 1e9) + " milliards" : v >= 1e6 ? nf(v / 1e6, 0) + " millions" : nf(v, 0);
 
 /* ---------- annonces ---------- */
+const ABROAD = { TSM: "de dollars taïwanais", TM: "de yens", NVO: "de couronnes danoises", SAP: "d’euros", ASML: "d’euros" }; // entreprises qui ne publient pas en dollars américains
 const STATUS = {
   officielle: ["date officielle", "Publiée par l’organisme lui-même."],
   concordant: ["sources d’accord", "Plusieurs sources donnent la même date. L’entreprise peut encore la changer."],
@@ -102,14 +105,30 @@ function eventRow(e) {
     add("Date", cap(fmt(d, { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + (e.utc ? ` à ${hour(e)} (ton heure)` : ""));
     for (const s of e.sources) add(s.name, s.url && /^https:\/\//.test(s.url) ? el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, "voir la source") : short(s.date) + (s.date_end ? ` au ${short(s.date_end)}` : ""));
     if (typeof x.eps === "number") add("Bénéfice attendu", nf(x.eps) + " par action");
-    if (typeof x.revenue === "number") add("Ventes attendues", big(x.revenue));
+    if (typeof x.revenue === "number") add("Ventes attendues", big(x.revenue) + (ABROAD[e.symbol] ? " " + ABROAD[e.symbol] : ""));
     for (const c of e.changes) add("Changement", el("span", { class: "moved" }, moved(c)), ` (${ago(c.at)})`);
     det.append(dl, el("p", { class: "dim" }, e.note || STATUS[e.status][1]));
     if (e.stale) det.append(el("p", { class: "moved" }, "Aucune source n’a répondu au dernier passage : ancienne date conservée."));
+    const ia = iaEvent(e); if (ia) det.append(ia);
     if (S.assets.some(a => a.symbol === e.symbol)) det.append(el("button", { class: "btn", onclick: () => { S.asset = e.symbol; location.hash = "cours"; } }, "Voir le cours"));
     row.append(det);
   }
   return row;
+}
+const safe = u => /^https?:\/\//.test(u);
+function iaEvent(e) { // avis écrit par le modèle local, toujours signalé comme tel
+  const x = S.ia.events[e.id]; if (!x) return null;
+  const part = (t, c, l) => l && l.length ? [el("h3", { class: c }, t), el("ul", {}, l.map(s => el("li", {}, s)))] : null;
+  return el("section", { class: "ia" }, el("p", {}, x.resume), part("Peut faire monter", "up", x.hausse), part("Peut faire baisser", "down", x.baisse), part("Incertain", "moved", x.incertain),
+    x.sources?.length ? [el("h3", {}, "Articles utilisés"), el("ul", {}, x.sources.filter(s => safe(s.url)).map(s => el("li", {}, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title))))] : null,
+    el("p", { class: "dim small" }, `Écrit par ton IA locale ${ago(x.made)}. Elle peut se tromper : vérifie avant de décider.`));
+}
+function iaBrief() {
+  const b = S.ia.brief; if (!b) return null;
+  const d = el("details", { class: "brief", open: store.get("brief", true) }, el("summary", {}, el("h2", {}, "L’essentiel"), el("span", { class: "dim small" }, ago(b.made))),
+    el("ul", {}, b.points.map(p => el("li", {}, p.text, " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null))),
+    el("p", { class: "dim small" }, "Écrit par ton IA locale à partir des titres de presse. Elle peut se tromper."));
+  d.addEventListener("toggle", () => store.set("brief", d.open)); return d;
 }
 function since() {
   if (!lastVisit) return null;
@@ -127,7 +146,7 @@ function since() {
     n ? el("li", {}, el("a", { href: "#infos" }, n === 1 ? "1 nouveau titre de presse" : `${n} nouveaux titres de presse`)) : null));
 }
 function viewEvents() {
-  const max = TABS.find(t => t[0] === S.tab)[2], out = [el("h1", {}, "Annonces"), since()];
+  const max = TABS.find(t => t[0] === S.tab)[2], out = [el("h1", {}, "Annonces"), since(), iaBrief()];
   out.push(el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, label, m]) => el("button", { role: "tab", "aria-selected": String(S.tab === id), onclick: () => { S.tab = id; S.open = null; store.set("tab", id); render(); } }, label, el("i", {}, String(S.events.filter(e => inTab(e, m) && inCat(e)).length))))));
   out.push(el("div", { class: "chips" }, CATS.map(([id, label]) => el("button", { "aria-pressed": String(S.cat === id), onclick: () => { S.cat = id; S.open = null; render(); } }, label))));
   const list = S.events.filter(e => inTab(e, max) && inCat(e)).sort((a, b) => evDay(a).localeCompare(evDay(b)) || b.magnitude - a.magnitude);

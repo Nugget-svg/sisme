@@ -196,7 +196,7 @@ def merge_earnings(found, assets, majors, old_events, stamp, today):
             mag = big.get(sym, {}).get("magnitude", 3)
             events.append({
                 "id": old["id"] if old else f"resultats:{sym}:{day}", "kind": "resultats", "symbol": sym,
-                "title": f"Résultats de {name}", "date": day, "utc": None, "when": pick("when"),
+                "title": "Résultats " + ("d’" if name[:1].lower() in "aeiouéè" else "de ") + name, "date": day, "utc": None, "when": pick("when"),
                 "status": status, "sources": sources, "magnitude": max(mag, 4) if sym in followed else mag,
                 "expected": {"eps": pick("eps"), "revenue": pick("revenue")},
                 "note": None, "first_seen": old["first_seen"] if old else stamp, "changes": changes[-10:]})

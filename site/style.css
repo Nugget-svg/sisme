@@ -75,3 +75,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
  .ev>button:hover,.as:hover,.hit:hover{background:#191815}#toast{bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brief{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:22px;padding:0 16px}
+.brief summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;cursor:pointer;list-style:none}.brief summary::-webkit-details-marker{display:none}
+.brief ul{margin:0 0 12px;padding-left:20px;display:grid;gap:10px}.brief li::marker,.ia li::marker{color:var(--gold)}
+.ia{background:var(--panel);border-radius:12px;padding:14px 16px;margin:0 0 14px}.ia h3{font-size:15px;font-weight:680;margin:12px 0 4px}.ia ul{margin:0;padding-left:18px;display:grid;gap:5px}.ia>p:last-child{margin:12px 0 0}
+@media(max-width:759px){.det{padding-left:0}}
