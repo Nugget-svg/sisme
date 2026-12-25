@@ -4,7 +4,7 @@
 Tout est calculé à partir des comptes publiés (via Yahoo Finance). L'IA ne choisit rien :
 elle résume seulement en français ce que fait l'entreprise. Ce n'est pas un conseil d'achat.
 """
-import json, math, os, random, sys, time
+import json, math, os, random, re, sys, time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -13,7 +13,7 @@ sys.path[:0] = [str(ROOT / "ia"), str(ROOT / "collector")]
 import sisme_ia as ia
 
 DATA = Path(os.environ.get("SISME_DOSSIER") or ROOT / "site" / "data")
-PICKS, STUDY = 5, {"us": 26, "eu": 26}     # retenues par semaine, dossiers ouverts par zone
+PICKS, STUDY = 5, {"us": 42, "eu": 42}     # retenues par semaine, dossiers ouverts par zone
 CAP = (4e8, 2.5e10)                          # valeur en bourse, en euros
 MIN_TRADED = 1.5e6                           # euros échangés par jour
 WORLD = "IWDA.AS"
@@ -27,6 +27,23 @@ PAYS = {"United States": "États-Unis", "Belgium": "Belgique", "Netherlands": "P
 SECTEURS = {"Industrials": "Industrie", "Technology": "Technologie", "Healthcare": "Santé", "Basic Materials": "Matériaux", "Energy": "Énergie",
             "Utilities": "Eau, gaz, électricité", "Consumer Cyclical": "Consommation et loisirs", "Consumer Defensive": "Produits du quotidien",
             "Communication Services": "Médias et télécoms"}
+
+# Ce que les chiffres ne montrent pas, selon le métier (libellés de Yahoo).
+METIERS = [("Gold|Silver|Copper|Precious|Mining|Steel|Aluminum|Metals", "Ses bénéfices suivent surtout le prix des métaux : ils peuvent fondre vite s'il baisse."),
+           ("Oil|Gas|Coal|Uranium", "Ses bénéfices suivent surtout le prix de l'énergie : ils peuvent fondre vite s'il baisse."),
+           ("Gambling|Casino", "Jeux d'argent : une nouvelle loi ou une taxe peut changer ses résultats."),
+           ("Biotech|Drug|Diagnostics", "Santé : ses ventes dépendent d'autorisations, de brevets et de remboursements."),
+           ("Semiconductor", "Puces : un secteur qui alterne fortes hausses et gros creux."),
+           ("Residential Construction|Building|Auto|Travel|Leisure|Apparel|Luxury|Airlines", "Secteur sensible à l'économie : ses ventes souffrent quand les gens dépensent moins."),
+           ("Marine|Shipping", "Transport maritime : les prix du fret montent et chutent très fort."),
+           ("Education", "Formation : elle dépend des règles et des aides publiques.")]
+
+def short_name(n):
+    """« Mycronic AB (publ) » devient « Mycronic »."""
+    n = re.sub(r"\s*\(publ\)", "", n).strip()
+    for _ in range(2):
+        n = re.sub(r"(?i),?\s+(?:incorporated|inc|corp|corporation|company|co|plc|ltd|limited|n\.?v|s\.?a|s\.?p\.?a|se|ag|ab|asa|a/s|oyj|holdings?|group|gmbh|kgaa|& co)\.?$", "", n).strip()
+    return n
 
 pct = lambda v: f"{v * 100:+.0f} %".replace("-", "−")
 nb = lambda v, d=1: f"{v:.{d}f}".replace(".", ",")
@@ -146,7 +163,10 @@ def study(q, d, today):
     if sum(x > 0 for x in cfo) < len(cfo) or fcf[-1] <= 0 or net[-1] <= 0:
         return None, "argent encaissé insuffisant"
     ratio = sum(fcf[-3:]) / sum(net[-3:]) if sum(net[-3:]) > 0 else 0
-    if ratio >= .8:
+    if ratio > 1.5:
+        good.append("Encaisse bien plus d'argent que son bénéfice comptable, souvent grâce à des clients qui paient d'avance ou à des salaires versés en actions.")
+        score += 9
+    elif ratio >= .8:
         good.append(f"Bénéfices réellement encaissés : {nb(ratio * 100, 0)} % se retrouvent en argent disponible sur 3 ans.")
         score += 14
     elif ratio < .5:
@@ -220,6 +240,10 @@ def study(q, d, today):
         score -= 6
     if (num(i.get("beta")) or 0) > 1.6:
         warn.append("Action très nerveuse : elle bouge nettement plus que le marché.")
+    job = next((m for k, m in METIERS if re.search(k, i.get("industry") or "")), None)
+    if job:
+        warn.insert(0, job)
+        score -= 5
     if q["cap_eur"] < 1.5e9:
         warn.append("Petite entreprise : le cours peut varier fort, à la hausse comme à la baisse.")
     return {"score": round(score, 1), "good": good[:6], "warn": warn[:5],
@@ -279,7 +303,7 @@ def describe(name, text):
         return None
     try:
         model, _ = ia.pick_model()
-        r = ia.ask(model, f"Explique en français, en 2 phrases courtes, ce que vend ou fait l'entreprise {name} et à qui. Mots simples, aucun compliment.", text[:2500],
+        r = ia.ask(model, f"Explique en français, en 2 phrases courtes, ce que vend ou fait l'entreprise {name}, et à quel type de clients. Mots simples, aucun compliment. Ne cite aucun pays ni aucun lieu.", text[:2500],
                    {"type": "object", "additionalProperties": False, "required": ["resume"], "properties": {"resume": {"type": "string"}}})
         return ia.guard((r or {}).get("resume", ""), ia.allowed_numbers(text)) or None
     except (ia.Stop, OSError):
@@ -295,13 +319,14 @@ def new_week(old, today, stamp):
     found, refused, opened = [], {}, 0
     for k, pool in pools.items():
         for q in pool[:STUDY[k]]:
-            opened += 1
+            country = None
             try:
                 d = dossier(q["symbol"])
                 country = d["info"].get("country")
                 if (country if q["zone"] == "us" else country != EU[q["zone"]][1]) and (q["zone"] != "us" or country != "United States"):
                     res, why = None, "siège dans un autre pays"
                 else:
+                    opened += 1
                     res, why = study(q, d, today)
             except Exception as e:
                 res, why = None, f"données illisibles ({type(e).__name__})"
@@ -316,7 +341,7 @@ def new_week(old, today, stamp):
     best = choose(found)
     if not best:
         raise ia.Stop("Aucune entreprise ne passe tous les filtres cette semaine.")
-    picks = [{"symbol": b["symbol"], "name": b["name"], "date": today.isoformat(), "country": b["country"], "sector": b["sector"], "currency": b["currency"],
+    picks = [{"symbol": b["symbol"], "name": short_name(b["name"]), "date": today.isoformat(), "country": b["country"], "sector": b["sector"], "currency": b["currency"],
               "cap": round(b["cap_eur"] / 1e9, 2), "about": describe(b["name"], b["about"]), "good": b["good"], "warn": b["warn"], "facts": b["facts"]} for b in best]
     return {"date": today.isoformat(), "scanned": scanned, "passed": passed, "opened": opened, "picks": picks}
 
