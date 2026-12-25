@@ -116,12 +116,21 @@ function eventRow(e) {
   return row;
 }
 const safe = u => /^https?:\/\//.test(u);
-function iaEvent(e) { // avis écrit par le modèle local, toujours signalé comme tel
-  const x = S.ia.events[e.id]; if (!x) return null;
-  const part = (t, c, l) => l && l.length ? [el("h3", { class: c }, t), el("ul", {}, l.map(s => el("li", {}, s)))] : null;
-  return el("section", { class: "ia" }, el("p", {}, x.resume), part("Peut faire monter", "up", x.hausse), part("Peut faire baisser", "down", x.baisse), part("Incertain", "moved", x.incertain),
-    x.sources?.length ? [el("h3", {}, "Articles utilisés"), el("ul", {}, x.sources.filter(s => safe(s.url)).map(s => el("li", {}, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title))))] : null,
-    el("p", { class: "dim small" }, `Écrit par la petite IA de Sisme ${ago(x.made)}. Elle peut se tromper : vérifie avant de décider.`));
+const EXPLAIN = [ // écrites à la main : un petit modèle se trompe trop souvent sur ces mécanismes
+  [/Décision de taux de la Fed/, "La Fed fixe le coût de l’argent aux États-Unis. Le ton de la conférence de presse compte souvent autant que la décision.", "Des taux plus bas que prévu, ou l’annonce de baisses à venir : l’argent coûte moins cher.", "Des taux plus hauts que prévu, ou un discours plus dur : ça pèse surtout sur la tech et les cryptos."],
+  [/Décision de taux de la BCE/, "La BCE fixe le coût de l’argent en zone euro, donc aussi celui des crédits en Belgique.", "Des taux plus bas que prévu, ou l’annonce de baisses à venir.", "Des taux plus hauts que prévu, ou une inflation jugée encore trop forte."],
+  [/Inflation américaine/, "Ce chiffre mesure la hausse des prix aux États-Unis. La Fed s’en sert pour décider de ses taux.", "Une inflation plus basse que prévu : la Fed a moins de raisons de garder des taux élevés.", "Une inflation plus haute que prévu : les taux pourraient rester élevés plus longtemps."],
+  [/Emploi américain/, "Ce rapport donne les créations d’emplois et le chômage aux États-Unis.", "Un emploi solide mais sans surchauffe : l’économie tient et la Fed n’a pas à durcir le ton.", "Un chiffre bien trop fort fait craindre des taux élevés, un chiffre très faible fait craindre une récession."]
+];
+function iaEvent(e) {
+  const fixed = EXPLAIN.find(x => x[0].test(e.title)), part = (t, c, l) => l.length ? [el("h3", { class: c }, t), el("ul", {}, l)] : null;
+  if (fixed) return el("section", { class: "ia" }, el("p", {}, fixed[1]), part("Souvent bien vu", "up", [el("li", {}, fixed[2])]), part("Souvent mal vu", "down", [el("li", {}, fixed[3])]),
+    el("p", { class: "dim small" }, "Explication générale. C’est surtout l’écart avec les attentes qui fait bouger les cours."));
+  const x = S.ia.events[e.id]; if (!x || x.v !== 2) return null; // écrit par le modèle, toujours signalé comme tel
+  const li = l => (l || []).map(p => el("li", {}, p.text, " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null));
+  return el("section", { class: "ia" }, el("p", {}, x.resume), part("Points favorables", "up", li(x.hausse)), part("Points défavorables", "down", li(x.baisse)),
+    x.past ? [el("h3", {}, "Les fois précédentes"), el("p", {}, x.past)] : null,
+    el("p", { class: "dim small" }, `Écrit par la petite IA de Sisme ${ago(x.made)}. Elle peut se tromper : ouvre la source avant de décider.`));
 }
 function iaBrief() {
   const b = S.ia.brief; if (!b) return null;
