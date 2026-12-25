@@ -51,6 +51,9 @@ Le même programme peut tourner sur un PC avec LM Studio et Qwen3.5 4B : `ia/Lan
 ## Lexique
 `ia/lexique.py` complète les fiches après chaque passage de l'IA. Les notions et les noms de départ sont dans `config/lexique.json`, que tu peux modifier. Les autres noms sont repérés dans l'actualité, puis décrits d'après Wikipédia (textes sous licence CC BY-SA).
 
+## Radar
+`ia/radar.py` choisit 5 entreprises par semaine, uniquement par calcul, et compare chacune au World en euros. Les critères (taille, croissance, dettes, alertes) sont en haut du fichier et dans `study`. L'IA écrit seulement la présentation de l'entreprise.
+
 ## Ce qui est public
 Le projet est public : les noms que tu suis sont visibles. N'écris jamais de montants ni de positions dedans.
 

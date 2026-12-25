@@ -24,11 +24,11 @@ function svg(w, h, d, cls) {
 }
 
 /* ---------- état et données ---------- */
-const S = { events: [], assets: [], news: [], meta: {}, ia: { brief: null, events: {} }, lexique: { entries: [] }, lexCat: "actu", lexQ: "", lexOpen: null, tab: store.get("tab", "semaine"), cat: "tout", open: null, asset: null, range: "1A", vs: "", newsCat: "tout", busy: false };
+const S = { events: [], assets: [], news: [], meta: {}, ia: { brief: null, events: {} }, lexique: { entries: [] }, radar: { weeks: [], history: [] }, week: 0, rdOpen: null, lexCat: "actu", lexQ: "", lexOpen: null, tab: store.get("tab", "semaine"), cat: "tout", open: null, asset: null, range: "1A", vs: "", newsCat: "tout", busy: false };
 const lastVisit = store.get("visit", null);
 store.set("visit", new Date().toISOString());
-const FILES = ["events", "assets", "news", "meta", "ia", "lexique"];
-const EXTRA = { ia: { brief: null, events: {} }, lexique: { entries: [] } }; // facultatifs : leur absence ne bloque rien
+const FILES = ["events", "assets", "news", "meta", "ia", "lexique", "radar"];
+const EXTRA = { ia: { brief: null, events: {} }, lexique: { entries: [] }, radar: { weeks: [], history: [] } }; // facultatifs : leur absence ne bloque rien
 const DC = "sisme-data";
 async function cached(path) { try { const r = await (await caches.open(DC)).match("data/" + path); return r ? await r.json() : null; } catch { return null; } }
 async function online(path) {
@@ -234,6 +234,41 @@ function viewEvents() {
   return out;
 }
 
+/* ---------- radar ---------- */
+const plus = v => pct(v * 100);
+function radarCard(p) {
+  const open = S.rdOpen === p.symbol, h = S.radar.history.find(x => x.symbol === p.symbol && x.date === p.date), seen = h && typeof h.ret === "number" && daysTo(p.date) <= -7;
+  const row = el("article", { class: "rd" }, el("button", { "aria-expanded": String(open), onclick: () => { S.rdOpen = open ? null : p.symbol; const y = scrollY; render(); scrollTo(0, y); } },
+    el("span", {}, el("b", {}, p.name), el("span", { class: "dim" }, [p.sector, p.country, `${nf(p.cap, 1)} milliard${p.cap >= 2 ? "s" : ""} €`].filter(Boolean).join(" · "))),
+    seen ? el("span", { class: "pf" }, delta(h.ret * 100), el("span", { class: "dim" }, "World " + plus(h.world))) : null));
+  if (!open) return row;
+  row.append(el("div", { class: "in" }, p.about ? el("p", {}, p.about) : null,
+    el("h3", { class: "up" }, "Pourquoi elle est là"), el("ul", {}, p.good.map(x => el("li", {}, x))),
+    el("h3", { class: "moved" }, "À surveiller"), p.warn.length ? el("ul", {}, p.warn.map(x => el("li", {}, x))) : el("p", {}, "Aucune alerte dans les chiffres. Ça ne veut pas dire qu’il n’y a pas de risque."),
+    el("p", { class: "dim small", style: "margin-top:14px" }, [p.symbol, p.facts.pe ? `${nf(p.facts.pe, 0)} fois le bénéfice` : null, `${plus(p.facts.year)} en un an`, "repérée le " + short(p.date)].filter(Boolean).join(" · ")),
+    el("div", { class: "row" }, followed().has(p.symbol) ? el("span", { class: "dim" }, "Déjà suivie") : el("button", { class: "btn gold", onclick: () => follow({ s: p.symbol, n: p.name, t: "action" }) }, "Suivre"),
+      el("a", { class: "btn", style: "text-decoration:none;color:inherit;display:inline-flex;align-items:center", href: "https://finance.yahoo.com/quote/" + encodeURIComponent(p.symbol), target: "_blank", rel: "noopener noreferrer" }, "Voir les comptes"))));
+  return row;
+}
+function radarScore() {
+  const h = S.radar.history.filter(x => typeof x.ret === "number" && daysTo(x.date) <= -7); if (!h.length) return el("div", { class: "score" }, el("h2", {}, "Bulletin du Radar"), el("p", { class: "dim", style: "margin:8px 0 0" }, "Chaque entreprise repérée est suivie en euros et comparée au World. Les premiers chiffres arrivent dans une semaine."));
+  const avg = (l, k) => l.reduce((s, x) => s + k(x), 0) / l.length, done = h.filter(x => x.m6), y = h.filter(x => x.m12);
+  const line = (t, l, a, b) => [el("dt", {}, t), el("dd", {}, delta(avg(l, a) * 100), el("span", { class: "dim" }, " · World " + plus(avg(l, b))))];
+  return el("div", { class: "score" }, el("h2", {}, "Bulletin du Radar"), el("dl", {}, line(`Depuis leur repérage (${h.length})`, h, x => x.ret, x => x.world), done.length ? line(`Après 6 mois (${done.length})`, done, x => x.m6[0], x => x.m6[1]) : null, y.length ? line(`Après 12 mois (${y.length})`, y, x => x.m12[0], x => x.m12[1]) : null,
+    el("dt", {}, "Font mieux que le World"), el("dd", {}, `${h.filter(x => x.ret > x.world).length} sur ${h.length}`)),
+    el("p", { class: "dim small", style: "margin:0" }, done.length >= 30 ? "En euros, dividendes compris." : "En euros, dividendes compris. Trop tôt pour juger : il faut au moins 6 mois et une trentaine d’entreprises."));
+}
+function viewRadar() {
+  const w = S.radar.weeks[S.week] || S.radar.weeks[0], out = [el("h1", {}, "Radar")];
+  if (!w) return [...out, el("div", { class: "empty" }, "La première sélection arrive avec le prochain passage de Sisme.")];
+  out.push(el("p", { class: "lead dim" }, `${w.picks.length} entreprises peu connues, choisies par calcul parmi ${nf(w.scanned, 0)} aux États-Unis et en Europe. `, el("b", { style: "color:var(--txt)" }, "À étudier, pas à acheter les yeux fermés.")));
+  if (S.radar.weeks.length > 1) out.push(el("div", { class: "chips" }, S.radar.weeks.map((x, i) => el("button", { "aria-pressed": String(x === w), onclick: () => { S.week = i; S.rdOpen = null; render(); } }, i ? short(x.date) : "Cette semaine"))));
+  out.push(...w.picks.map(radarCard), radarScore(),
+    el("details", { style: "margin-top:18px" }, el("summary", { class: "dim" }, "Comment elles sont choisies"), el("p", { class: "dim small", style: "margin-top:10px" },
+      `${nf(w.passed, 0)} entreprises sur ${nf(w.scanned, 0)} ont des ventes en hausse, des bénéfices et peu de dettes. Sisme a ouvert les comptes de ${w.opened} d’entre elles, tirées au sort, et a gardé les mieux notées : croissance régulière, marges, argent vraiment encaissé, dettes, achats des dirigeants. Sont exclues les très petites entreprises, les banques, l’immobilier, celles qui créent beaucoup d’actions et les bénéfices exceptionnels. Ces chiffres décrivent le passé.`)));
+  return out;
+}
+
 /* ---------- cours ---------- */
 const prices = new Map();
 async function getPrices(a) {
@@ -412,10 +447,10 @@ async function search() {
 
 /* ---------- affichage ---------- */
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 4200); }
-const VIEWS = { annonces: viewEvents, lexique: viewLexicon, cours: viewPrices, infos: viewNews, reglages: viewSettings };
+const VIEWS = { annonces: viewEvents, lexique: viewLexicon, radar: viewRadar, cours: viewPrices, infos: viewNews, reglages: viewSettings };
 function render() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "annonces";
-  document.querySelectorAll(".nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll(".nav a, #gear").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   const down = (S.meta.sources || []).filter(s => s.state === "panne").length;
   $("#fresh").textContent = S.meta.updated ? ago(S.meta.updated) + (down ? ` · ${down} en panne` : "") : "";
   $("#main").replaceChildren(...VIEWS[v]().flat().filter(Boolean));

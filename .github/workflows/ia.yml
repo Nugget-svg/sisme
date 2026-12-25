@@ -68,12 +68,27 @@ jobs:
           SISME_LM: http://127.0.0.1:1234
           PYTHONUNBUFFERED: "1"
         run: python3 ia/lexique.py
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+      - name: Radar (nouvelle sélection une fois par semaine)
+        continue-on-error: true
+        env:
+          SISME_DOSSIER: site/data
+          SISME_LM: http://127.0.0.1:1234
+          PYTHONUNBUFFERED: "1"
+        run: |
+          pip install -q -r collector/requirements.txt
+          python3 ia/radar.py
       - id: save
         name: Enregistrer
         run: |
           git config user.name "sisme-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data/ia.json site/data/lexique.json
+          [ -f site/data/radar.json ] && git add site/data/radar.json
           git diff --cached --quiet && exit 0
           git commit -m "Résumés de l'IA"
           git pull --rebase origin main
