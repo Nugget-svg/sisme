@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/ia.yml", "ia/sisme_ia.py"]
+    paths: [".github/workflows/ia.yml", "ia/*.py", "config/lexique.json"]
 
 concurrency:
   group: sisme-ia
@@ -61,12 +61,19 @@ jobs:
           SISME_LM: http://127.0.0.1:1234
           PYTHONUNBUFFERED: "1"
         run: python3 ia/sisme_ia.py
+      - name: Compléter le lexique
+        continue-on-error: true
+        env:
+          SISME_DOSSIER: site/data
+          SISME_LM: http://127.0.0.1:1234
+          PYTHONUNBUFFERED: "1"
+        run: python3 ia/lexique.py
       - id: save
         name: Enregistrer
         run: |
           git config user.name "sisme-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/ia.json
+          git add site/data/ia.json site/data/lexique.json
           git diff --cached --quiet && exit 0
           git commit -m "Résumés de l'IA"
           git pull --rebase origin main

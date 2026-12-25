@@ -48,6 +48,9 @@ Les phrases qui contiennent un chiffre absent des sources ou un conseil d'achat 
 
 Le même programme peut tourner sur un PC avec LM Studio et Qwen3.5 4B : `ia/Lancer Sisme IA.bat`, avec une clé GitHub limitée à `sisme` (**Contents : Read and write**).
 
+## Lexique
+`ia/lexique.py` complète les fiches après chaque passage de l'IA. Les notions et les noms de départ sont dans `config/lexique.json`, que tu peux modifier. Les autres noms sont repérés dans l'actualité, puis décrits d'après Wikipédia (textes sous licence CC BY-SA).
+
 ## Ce qui est public
 Le projet est public : les noms que tu suis sont visibles. N'écris jamais de montants ni de positions dedans.
 

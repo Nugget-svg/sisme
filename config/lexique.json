@@ -1,0 +1,807 @@
+{
+ "_aide": "« notions » : fiches écrites à la main. « fiches » : page de Wikipédia en anglais à utiliser, avec les noms qui y mènent. L'IA ajoute seule les noms qui manquent.",
+ "notions": [
+  {
+   "name": "Action",
+   "aliases": [],
+   "theme": "Actions et ETF",
+   "text": "Une petite part d'une entreprise. Si elle prend de la valeur, ta part aussi. Si l'entreprise va mal, tu peux perdre ta mise."
+  },
+  {
+   "name": "ETF",
+   "aliases": [
+    "ETF",
+    "ETFs"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Un panier qui contient des dizaines ou des milliers d'actions, et qui s'achète comme une seule. Il copie en général un indice, comme le S&P 500."
+  },
+  {
+   "name": "Indice boursier",
+   "aliases": [
+    "indice"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Une moyenne qui résume un marché. Le BEL 20 suit 20 grandes entreprises de Bruxelles, le S&P 500 environ 500 grandes entreprises américaines."
+  },
+  {
+   "name": "S&P 500",
+   "aliases": [
+    "S&P 500"
+   ],
+   "theme": "Actions et ETF",
+   "text": "L'indice d'environ 500 grandes entreprises américaines. Les plus grosses pèsent plus lourd, donc quelques géants de la tech l'influencent beaucoup."
+  },
+  {
+   "name": "MSCI World",
+   "aliases": [
+    "MSCI World"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Un indice de grandes et moyennes entreprises des pays développés. Les États-Unis en représentent la plus grande partie, et les pays émergents n'y sont pas."
+  },
+  {
+   "name": "Dividende",
+   "aliases": [
+    "dividende",
+    "dividendes"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Une partie des bénéfices que l'entreprise verse à ses actionnaires. Il n'est jamais garanti : elle peut le réduire ou l'arrêter."
+  },
+  {
+   "name": "Capitalisation boursière",
+   "aliases": [
+    "capitalisation"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Le prix de toutes les actions d'une entreprise réunies. C'est sa valeur en bourse, pas l'argent qu'elle a en caisse."
+  },
+  {
+   "name": "Rachat d'actions",
+   "aliases": [
+    "rachat d'actions",
+    "rachats d'actions"
+   ],
+   "theme": "Actions et ETF",
+   "text": "L'entreprise achète ses propres actions. Il en reste moins, donc chacune représente une plus grande part du bénéfice."
+  },
+  {
+   "name": "Introduction en bourse",
+   "aliases": [
+    "IPO",
+    "introduction en bourse"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Le moment où une entreprise vend ses actions au public pour la première fois. On dit aussi IPO."
+  },
+  {
+   "name": "Vente à découvert",
+   "aliases": [
+    "vente à découvert",
+    "vendeur à découvert"
+   ],
+   "theme": "Actions et ETF",
+   "text": "Un pari sur la baisse : on vend une action empruntée en espérant la racheter moins cher. La perte possible n'a pas de limite."
+  },
+  {
+   "name": "Bénéfice par action",
+   "aliases": [
+    "bénéfice par action",
+    "BPA"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "Le bénéfice divisé par le nombre d'actions. Les analystes l'utilisent pour comparer le résultat à ce qu'ils attendaient."
+  },
+  {
+   "name": "Attentes des analystes",
+   "aliases": [
+    "attentes",
+    "consensus"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "La moyenne de ce que les analystes prévoient. Le cours réagit surtout à l'écart avec ces attentes, pas au chiffre lui-même."
+  },
+  {
+   "name": "Objectif de cours",
+   "aliases": [
+    "cible de prix",
+    "cibles de prix",
+    "objectif de cours"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "Le prix qu'un analyste imagine pour une action, souvent dans un an. C'est une opinion, et elle se trompe souvent."
+  },
+  {
+   "name": "PER",
+   "aliases": [
+    "PER",
+    "ratio cours/bénéfice"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "Le prix de l'action divisé par le bénéfice par action. Un PER de 20 veut dire qu'on paie 20 fois le bénéfice annuel."
+  },
+  {
+   "name": "Marge",
+   "aliases": [
+    "marge",
+    "marges"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "Ce qui reste à l'entreprise une fois ses coûts payés, en pourcentage des ventes."
+  },
+  {
+   "name": "Année fiscale",
+   "aliases": [
+    "trimestre fiscal",
+    "année fiscale"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "L'année comptable d'une entreprise, qui ne commence pas toujours en janvier. Celle de Take-Two finit le 31 mars."
+  },
+  {
+   "name": "Net bookings",
+   "aliases": [
+    "net bookings"
+   ],
+   "theme": "Résultats d'entreprise",
+   "text": "Dans les jeux vidéo : ce que l'éditeur a vendu sur la période, y compris les achats en ligne qui seront comptés plus tard dans le chiffre d'affaires."
+  },
+  {
+   "name": "Taux directeur",
+   "aliases": [
+    "taux directeur",
+    "taux d'intérêt",
+    "hausses de taux",
+    "baisses de taux"
+   ],
+   "theme": "Économie",
+   "text": "Le taux fixé par une banque centrale. Il influence le prix de tous les crédits. Plus il est haut, plus emprunter coûte cher."
+  },
+  {
+   "name": "Inflation",
+   "aliases": [
+    "inflation",
+    "CPI"
+   ],
+   "theme": "Économie",
+   "text": "La hausse générale des prix. Le CPI est l'indice qui la mesure aux États-Unis, publié chaque mois."
+  },
+  {
+   "name": "Obligation",
+   "aliases": [
+    "obligation",
+    "obligations"
+   ],
+   "theme": "Économie",
+   "text": "Un prêt que tu fais à un État ou à une entreprise, qui te verse des intérêts. Quand les taux montent, les anciennes obligations perdent de la valeur."
+  },
+  {
+   "name": "Obligation verte",
+   "aliases": [
+    "obligations vertes",
+    "obligation verte"
+   ],
+   "theme": "Économie",
+   "text": "Une obligation dont l'argent doit financer des projets liés à l'environnement, comme des bâtiments économes en énergie."
+  },
+  {
+   "name": "Récession",
+   "aliases": [
+    "récession"
+   ],
+   "theme": "Économie",
+   "text": "Une période où l'activité économique recule nettement pendant plusieurs mois."
+  },
+  {
+   "name": "Marché baissier",
+   "aliases": [
+    "marché baissier",
+    "bear market"
+   ],
+   "theme": "Économie",
+   "text": "Une baisse d'environ 20 % ou plus depuis le dernier sommet. En anglais : bear market. L'inverse est le marché haussier, ou bull market."
+  },
+  {
+   "name": "Volatilité",
+   "aliases": [
+    "volatilité",
+    "volatil"
+   ],
+   "theme": "Économie",
+   "text": "L'ampleur des variations d'un prix. Une valeur très volatile peut monter ou chuter fort en peu de temps."
+  },
+  {
+   "name": "Lobbying",
+   "aliases": [
+    "lobbying"
+   ],
+   "theme": "Économie",
+   "text": "Le fait d'essayer d'influencer des élus ou des administrations avant une décision. C'est légal, mais encadré."
+  },
+  {
+   "name": "Semi-conducteur",
+   "aliases": [
+    "semi-conducteur",
+    "semi-conducteurs"
+   ],
+   "theme": "Tech et crypto",
+   "text": "Le matériau des puces électroniques, le plus souvent du silicium. Par extension, le mot désigne tout le secteur des puces."
+  },
+  {
+   "name": "Lithographie DUV et EUV",
+   "aliases": [
+    "DUV",
+    "EUV",
+    "lithographie"
+   ],
+   "theme": "Tech et crypto",
+   "text": "La technique qui « imprime » les circuits sur les puces avec de la lumière. L'EUV sert aux puces les plus fines, et ASML est le seul à fabriquer ces machines."
+  },
+  {
+   "name": "GPU",
+   "aliases": [
+    "GPU",
+    "carte graphique"
+   ],
+   "theme": "Tech et crypto",
+   "text": "Une puce faite pour des milliers de petits calculs en même temps. Créée pour les jeux, elle sert aussi à entraîner les IA."
+  },
+  {
+   "name": "Restrictions d'exportation",
+   "aliases": [
+    "restrictions d'exportation",
+    "exportation de puces",
+    "contrôles d'exportation"
+   ],
+   "theme": "Tech et crypto",
+   "text": "Des règles qui interdisent ou limitent la vente de certaines technologies à un pays, comme les puces avancées vers la Chine."
+  },
+  {
+   "name": "Blockchain",
+   "aliases": [
+    "blockchain"
+   ],
+   "theme": "Tech et crypto",
+   "text": "Un registre partagé entre de nombreux ordinateurs, très difficile à modifier après coup. C'est la base du Bitcoin."
+  },
+  {
+   "name": "Stablecoin",
+   "aliases": [
+    "stablecoin",
+    "stablecoins"
+   ],
+   "theme": "Tech et crypto",
+   "text": "Une crypto qui essaie de garder un prix fixe, souvent 1 dollar. Sa solidité dépend des réserves de celui qui l'émet."
+  },
+  {
+   "name": "ETF Bitcoin",
+   "aliases": [
+    "ETF Bitcoin"
+   ],
+   "theme": "Tech et crypto",
+   "text": "Un fonds coté en bourse qui suit le prix du Bitcoin. On s'y expose sans gérer soi-même un portefeuille crypto."
+  }
+ ],
+ "fiches": [
+  {
+   "wiki": "Apple Inc.",
+   "name": "Apple",
+   "aliases": [
+    "Apple"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Microsoft",
+   "name": "Microsoft",
+   "aliases": [
+    "Microsoft"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Alphabet Inc.",
+   "name": "Alphabet",
+   "aliases": [
+    "Alphabet",
+    "Google"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Amazon (company)",
+   "name": "Amazon",
+   "aliases": [
+    "Amazon"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Meta Platforms",
+   "name": "Meta",
+   "aliases": [
+    "Meta"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Nvidia",
+   "name": "Nvidia",
+   "aliases": [
+    "Nvidia"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Broadcom",
+   "name": "Broadcom",
+   "aliases": [
+    "Broadcom"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Tesla, Inc.",
+   "name": "Tesla",
+   "aliases": [
+    "Tesla"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "TSMC",
+   "name": "TSMC",
+   "aliases": [
+    "TSMC"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "ASML Holding",
+   "name": "ASML Holding",
+   "aliases": [
+    "ASML Holding"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "JPMorgan Chase",
+   "name": "JPMorgan Chase",
+   "aliases": [
+    "JPMorgan Chase",
+    "JPMorgan"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Visa Inc.",
+   "name": "Visa",
+   "aliases": [
+    "Visa"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Mastercard",
+   "name": "Mastercard",
+   "aliases": [
+    "Mastercard"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Walmart",
+   "name": "Walmart",
+   "aliases": [
+    "Walmart"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "ExxonMobil",
+   "name": "ExxonMobil",
+   "aliases": [
+    "ExxonMobil"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Oracle Corporation",
+   "name": "Oracle",
+   "aliases": [
+    "Oracle"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Netflix",
+   "name": "Netflix",
+   "aliases": [
+    "Netflix"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "AMD",
+   "name": "AMD",
+   "aliases": [
+    "AMD"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Micron Technology",
+   "name": "Micron",
+   "aliases": [
+    "Micron"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Intel",
+   "name": "Intel",
+   "aliases": [
+    "Intel"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Qualcomm",
+   "name": "Qualcomm",
+   "aliases": [
+    "Qualcomm"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "The Walt Disney Company",
+   "name": "Disney",
+   "aliases": [
+    "Disney"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Nike, Inc.",
+   "name": "Nike",
+   "aliases": [
+    "Nike"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Boeing",
+   "name": "Boeing",
+   "aliases": [
+    "Boeing"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Palantir Technologies",
+   "name": "Palantir",
+   "aliases": [
+    "Palantir"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Coinbase",
+   "name": "Coinbase",
+   "aliases": [
+    "Coinbase"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Novo Nordisk",
+   "name": "Novo Nordisk",
+   "aliases": [
+    "Novo Nordisk"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Eli Lilly and Company",
+   "name": "Eli Lilly",
+   "aliases": [
+    "Eli Lilly"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Goldman Sachs",
+   "name": "Goldman Sachs",
+   "aliases": [
+    "Goldman Sachs"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Morgan Stanley",
+   "name": "Morgan Stanley",
+   "aliases": [
+    "Morgan Stanley"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Bank of America",
+   "name": "Bank of America",
+   "aliases": [
+    "Bank of America"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "The Coca-Cola Company",
+   "name": "Coca-Cola",
+   "aliases": [
+    "Coca-Cola"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Costco",
+   "name": "Costco",
+   "aliases": [
+    "Costco"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Take-Two Interactive",
+   "name": "Take-Two Interactive",
+   "aliases": [
+    "Take-Two Interactive",
+    "Take-Two"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Cathie Wood",
+   "name": "Cathie Wood",
+   "aliases": [
+    "Cathie Wood"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Warren Buffett",
+   "name": "Warren Buffett",
+   "aliases": [
+    "Warren Buffett",
+    "Buffett"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Michael Burry",
+   "name": "Michael Burry",
+   "aliases": [
+    "Michael Burry",
+    "Burry"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Elon Musk",
+   "name": "Elon Musk",
+   "aliases": [
+    "Elon Musk",
+    "Musk"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Jensen Huang",
+   "name": "Jensen Huang",
+   "aliases": [
+    "Jensen Huang"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Lisa Su",
+   "name": "Lisa Su",
+   "aliases": [
+    "Lisa Su"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Tim Cook",
+   "name": "Tim Cook",
+   "aliases": [
+    "Tim Cook"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Christine Lagarde",
+   "name": "Christine Lagarde",
+   "aliases": [
+    "Christine Lagarde",
+    "Lagarde"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Donald Trump",
+   "name": "Donald Trump",
+   "aliases": [
+    "Donald Trump",
+    "Trump"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Jerome Powell",
+   "name": "Jerome Powell",
+   "aliases": [
+    "Jerome Powell",
+    "Powell"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Kevin Warsh",
+   "name": "Kevin Warsh",
+   "aliases": [
+    "Kevin Warsh",
+    "Warsh"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "Satoshi Nakamoto",
+   "name": "Satoshi Nakamoto",
+   "aliases": [
+    "Satoshi Nakamoto",
+    "Satoshi"
+   ],
+   "type": "personne"
+  },
+  {
+   "wiki": "U.S. Securities and Exchange Commission",
+   "name": "SEC",
+   "aliases": [
+    "SEC"
+   ],
+   "type": "organisme"
+  },
+  {
+   "wiki": "Federal Reserve",
+   "name": "Fed",
+   "aliases": [
+    "Fed",
+    "Réserve fédérale"
+   ],
+   "type": "organisme"
+  },
+  {
+   "wiki": "European Central Bank",
+   "name": "BCE",
+   "aliases": [
+    "BCE",
+    "Banque centrale européenne"
+   ],
+   "type": "organisme"
+  },
+  {
+   "wiki": "Bureau of Labor Statistics",
+   "name": "BLS",
+   "aliases": [
+    "BLS"
+   ],
+   "type": "organisme"
+  },
+  {
+   "wiki": "Financial Services and Markets Authority (Belgium)",
+   "name": "FSMA",
+   "aliases": [
+    "FSMA"
+   ],
+   "type": "organisme"
+  },
+  {
+   "wiki": "Ark Invest",
+   "name": "ARK Invest",
+   "aliases": [
+    "ARK Invest",
+    "ARK"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Berkshire Hathaway",
+   "name": "Berkshire Hathaway",
+   "aliases": [
+    "Berkshire Hathaway"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "BlackRock",
+   "name": "BlackRock",
+   "aliases": [
+    "BlackRock"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "SpaceX",
+   "name": "SpaceX",
+   "aliases": [
+    "SpaceX"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "OpenAI",
+   "name": "OpenAI",
+   "aliases": [
+    "OpenAI"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Anthropic",
+   "name": "Anthropic",
+   "aliases": [
+    "Anthropic"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Rockstar Games",
+   "name": "Rockstar Games",
+   "aliases": [
+    "Rockstar Games",
+    "Rockstar"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Ripple Labs",
+   "name": "Ripple",
+   "aliases": [
+    "Ripple"
+   ],
+   "type": "entreprise"
+  },
+  {
+   "wiki": "Bitcoin",
+   "name": "Bitcoin",
+   "aliases": [
+    "Bitcoin"
+   ],
+   "type": "crypto"
+  },
+  {
+   "wiki": "Ethereum",
+   "name": "Ethereum",
+   "aliases": [
+    "Ethereum"
+   ],
+   "type": "crypto"
+  },
+  {
+   "wiki": "XRP Ledger",
+   "name": "XRP",
+   "aliases": [
+    "XRP"
+   ],
+   "type": "crypto"
+  },
+  {
+   "wiki": "Solana (blockchain platform)",
+   "name": "Solana",
+   "aliases": [
+    "Solana"
+   ],
+   "type": "crypto"
+  }
+ ]
+}

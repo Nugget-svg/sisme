@@ -14,7 +14,7 @@ function el(tag, attrs, ...kids) {
     else if (k === "class") n.className = v;
     else n.setAttribute(k, v === true ? "" : v);
   }
-  n.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
+  n.append(...kids.flat(Infinity).filter(k => k !== null && k !== undefined && k !== false));
   return n;
 }
 const NS = "http://www.w3.org/2000/svg";
@@ -24,11 +24,11 @@ function svg(w, h, d, cls) {
 }
 
 /* ---------- état et données ---------- */
-const S = { events: [], assets: [], news: [], meta: {}, ia: { brief: null, events: {} }, tab: store.get("tab", "semaine"), cat: "tout", open: null, asset: null, range: "1A", vs: "", newsCat: "tout", busy: false };
+const S = { events: [], assets: [], news: [], meta: {}, ia: { brief: null, events: {} }, lexique: { entries: [] }, lexCat: "actu", lexQ: "", lexOpen: null, tab: store.get("tab", "semaine"), cat: "tout", open: null, asset: null, range: "1A", vs: "", newsCat: "tout", busy: false };
 const lastVisit = store.get("visit", null);
 store.set("visit", new Date().toISOString());
-const FILES = ["events", "assets", "news", "meta", "ia"];
-const NO_IA = { brief: null, events: {} };
+const FILES = ["events", "assets", "news", "meta", "ia", "lexique"];
+const EXTRA = { ia: { brief: null, events: {} }, lexique: { entries: [] } }; // facultatifs : leur absence ne bloque rien
 const DC = "sisme-data";
 async function cached(path) { try { const r = await (await caches.open(DC)).match("data/" + path); return r ? await r.json() : null; } catch { return null; } }
 async function online(path) {
@@ -41,13 +41,13 @@ async function online(path) {
 async function load(first) {
   if (first) {
     const old = await Promise.all(FILES.map(f => cached(f + ".json")));
-    old[4] = old[4] || NO_IA;
+    FILES.forEach((f, i) => { old[i] = old[i] || EXTRA[f]; });
     if (old.every(Boolean)) { FILES.forEach((f, i) => S[f] = old[i]); render(); }
   }
-  const fresh = await Promise.all(FILES.map(f => f === "ia" ? online("ia.json").catch(async () => await cached("ia.json") || NO_IA) : online(f + ".json")));
+  const fresh = await Promise.all(FILES.map(f => EXTRA[f] ? online(f + ".json").catch(async () => await cached(f + ".json") || EXTRA[f]) : online(f + ".json")));
   const changed = JSON.stringify(fresh) !== JSON.stringify(FILES.map(f => S[f]));
   FILES.forEach((f, i) => S[f] = fresh[i]);
-  prices.clear();
+  prices.clear(); terms = null;
   if (changed || first) render();
   return changed;
 }
@@ -116,6 +116,67 @@ function eventRow(e) {
   return row;
 }
 const safe = u => /^https?:\/\//.test(u);
+/* ---------- lexique ---------- */
+const KINDS = { personne: "Personne", entreprise: "Entreprise", organisme: "Organisme", crypto: "Crypto", notion: "Notion" };
+let terms = null; // tous les noms connus, du plus long au plus court
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function termIndex() {
+  if (terms) return terms;
+  const map = new Map();
+  for (const e of S.lexique.entries) for (const a of new Set([e.name, ...e.aliases])) if (!map.has(a.toLowerCase())) map.set(a.toLowerCase(), e);
+  const names = [...new Set(S.lexique.entries.flatMap(e => [e.name, ...e.aliases]))].sort((a, b) => b.length - a.length);
+  // les noms propres respectent la casse, sinon « meta » ou « visa » seraient reconnus partout
+  terms = { map, re: names.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${names.map(esc).join("|")})(?![\\p{L}\\p{N}])`, "gu") : null };
+  return terms;
+}
+function rich(text) { // souligne la première apparition de chaque nom connu
+  const { map, re } = termIndex(); if (!re) return [text];
+  const out = [], seen = new Set(); let at = 0;
+  for (const m of text.matchAll(re)) {
+    const e = map.get(m[0].toLowerCase()); if (!e || seen.has(e)) continue;
+    seen.add(e); out.push(text.slice(at, m.index), el("button", { class: "term", onclick: () => showCard(e) }, m[0])); at = m.index + m[0].length;
+  }
+  out.push(text.slice(at)); return out;
+}
+let mentions = { news: null, map: null };
+function mentionsOf(e) {
+  if (mentions.news !== S.news || mentions.lex !== S.lexique) {
+    const { map, re } = termIndex(), by = new Map();
+    if (re) for (const n of S.news) for (const x of new Set([...n.title.matchAll(re)].map(m => map.get(m[0].toLowerCase())))) by.set(x, [...(by.get(x) || []), n]);
+    mentions = { news: S.news, lex: S.lexique, map: by };
+  }
+  return mentions.map.get(e) || [];
+}
+function cardBody(e) {
+  const m = mentionsOf(e);
+  return [el("p", {}, e.text), m.length ? [el("h3", {}, "Pourquoi on en parle"), el("ul", {}, m.slice(0, 3).map(n => el("li", {}, safe(n.url) ? el("a", { href: n.url, target: "_blank", rel: "noopener noreferrer" }, n.title) : n.title)))] : null,
+    e.url ? el("p", { class: "dim small", style: "margin-top:12px" }, "D’après ", el("a", { href: /^https:\/\/[a-z]+\.wikipedia\.org\//.test(e.url) ? e.url : null, target: "_blank", rel: "noopener noreferrer" }, "Wikipédia"), " (CC BY-SA), fiche du " + new Date(e.made).toLocaleDateString("fr-BE") + ".") : null];
+}
+function showCard(e) {
+  $("#cardt").textContent = e.name;
+  $("#cardb").replaceChildren(...[el("p", { class: "dim small" }, [KINDS[e.type], e.short].filter(Boolean).join(" · ")), ...cardBody(e)].flat().filter(Boolean));
+  $("#card").showModal(); $("#card").scrollTop = 0;
+}
+function lexList() {
+  const q = fold(S.lexQ.trim()), all = S.lexique.entries;
+  let l = q ? all.filter(e => [e.name, ...e.aliases, e.short].some(s => fold(s || "").includes(q))) : S.lexCat === "actu" ? all.filter(e => mentionsOf(e).length) : all.filter(e => S.lexCat === "entreprise" ? ["entreprise", "crypto"].includes(e.type) : S.lexCat === "organisme" ? e.type === "organisme" : e.type === S.lexCat);
+  l = [...l].sort((a, b) => S.lexCat === "actu" && !q ? mentionsOf(b).length - mentionsOf(a).length : a.name.localeCompare(b.name, "fr"));
+  if (!l.length) return [el("div", { class: "empty" }, q ? "Rien trouvé. Les noms manquants s’ajoutent quand l’actu en parle." : "Les fiches arrivent avec le prochain passage de l’IA.")];
+  return l.map(e => {
+    const open = S.lexOpen === e.name, n = mentionsOf(e).length;
+    return el("article", { class: "lx" }, el("button", { "aria-expanded": String(open), onclick: () => { S.lexOpen = open ? null : e.name; $("#lxl").replaceChildren(...lexList()); } },
+      el("span", {}, el("b", {}, e.name), el("span", { class: "dim" }, [KINDS[e.type], e.short].filter(Boolean).join(" · "))), n ? el("span", { class: "n" }, n === 1 ? "1 article" : `${n} articles`) : null),
+      open ? el("div", { class: "in" }, cardBody(e)) : null);
+  });
+}
+function viewLexicon() {
+  const cats = [["actu", "Dans l’actu"], ["personne", "Personnes"], ["entreprise", "Entreprises et cryptos"], ["organisme", "Organismes"], ["notion", "Notions"]];
+  const list = el("div", { id: "lxl" }, lexList());
+  return [el("h1", {}, "Lexique"), el("p", { class: "dim" }, "Qui est qui, et c’est quoi. Dans les résumés, touche un nom souligné pour ouvrir sa fiche."),
+    el("input", { class: "find", type: "search", placeholder: "Cathie Wood, ETF, SEC…", "aria-label": "Chercher dans le lexique", value: S.lexQ, oninput: e => { S.lexQ = e.target.value; S.lexOpen = null; list.replaceChildren(...lexList()); } }),
+    el("div", { class: "chips" }, cats.map(([id, l]) => el("button", { "aria-pressed": String(S.lexCat === id), onclick: () => { S.lexCat = id; S.lexQ = ""; S.lexOpen = null; render(); } }, l))), list];
+}
+
 const EXPLAIN = [ // écrites à la main : un petit modèle se trompe trop souvent sur ces mécanismes
   [/Décision de taux de la Fed/, "La Fed fixe le coût de l’argent aux États-Unis. Le ton de la conférence de presse compte souvent autant que la décision.", "Des taux plus bas que prévu, ou l’annonce de baisses à venir : l’argent coûte moins cher.", "Des taux plus hauts que prévu, ou un discours plus dur : ça pèse surtout sur la tech et les cryptos."],
   [/Décision de taux de la BCE/, "La BCE fixe le coût de l’argent en zone euro, donc aussi celui des crédits en Belgique.", "Des taux plus bas que prévu, ou l’annonce de baisses à venir.", "Des taux plus hauts que prévu, ou une inflation jugée encore trop forte."],
@@ -127,15 +188,15 @@ function iaEvent(e) {
   if (fixed) return el("section", { class: "ia" }, el("p", {}, fixed[1]), part("Souvent bien vu", "up", [el("li", {}, fixed[2])]), part("Souvent mal vu", "down", [el("li", {}, fixed[3])]),
     el("p", { class: "dim small" }, "Explication générale. C’est surtout l’écart avec les attentes qui fait bouger les cours."));
   const x = S.ia.events[e.id]; if (!x || !(x.v >= 2)) return null; // écrit par le modèle, toujours signalé comme tel
-  const li = l => (l || []).map(p => el("li", {}, p.text, " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null));
-  return el("section", { class: "ia" }, el("p", {}, x.resume), part("Points favorables", "up", li(x.hausse)), part("Points défavorables", "down", li(x.baisse)),
+  const li = l => (l || []).map(p => el("li", {}, rich(p.text), " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null));
+  return el("section", { class: "ia" }, el("p", {}, rich(x.resume)), part("Points favorables", "up", li(x.hausse)), part("Points défavorables", "down", li(x.baisse)),
     x.past ? [el("h3", {}, "Les fois précédentes"), el("p", {}, x.past)] : null,
     el("p", { class: "dim small" }, `Écrit par la petite IA de Sisme ${ago(x.made)}. Elle peut se tromper : ouvre la source avant de décider.`));
 }
 function iaBrief() {
   const b = S.ia.brief; if (!b) return null;
   const d = el("details", { class: "brief", open: store.get("brief", true) }, el("summary", {}, el("h2", {}, "L’essentiel"), el("span", { class: "dim small" }, ago(b.made))),
-    el("ul", {}, b.points.map(p => el("li", {}, p.text, " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null))),
+    el("ul", {}, b.points.map(p => el("li", {}, rich(p.text), " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null))),
     el("p", { class: "dim small" }, "Écrit par la petite IA de Sisme à partir des titres de presse. Elle peut se tromper."));
   d.addEventListener("toggle", () => store.set("brief", d.open)); return d;
 }
@@ -351,7 +412,7 @@ async function search() {
 
 /* ---------- affichage ---------- */
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 4200); }
-const VIEWS = { annonces: viewEvents, cours: viewPrices, infos: viewNews, reglages: viewSettings };
+const VIEWS = { annonces: viewEvents, lexique: viewLexicon, cours: viewPrices, infos: viewNews, reglages: viewSettings };
 function render() {
   const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "annonces";
   document.querySelectorAll(".nav a").forEach(a => a.hash === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -365,6 +426,8 @@ $("#add").onclick = () => { $("#q").value = ""; $("#dlg").showModal(); search();
 $("#dclose").onclick = () => $("#dlg").close();
 $("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
 $("#q").addEventListener("input", search);
+$("#cclose").onclick = () => $("#card").close();
+$("#card").addEventListener("click", e => { if (e.target === $("#card")) $("#card").close(); });
 let hold, held = false; const rb = $("#refresh");
 rb.addEventListener("pointerdown", () => { held = false; hold = setTimeout(() => { held = true; collect(); }, 700); });
 for (const t of ["pointerup", "pointerleave", "pointercancel"]) rb.addEventListener(t, () => clearTimeout(hold));

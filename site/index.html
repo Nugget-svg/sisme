@@ -18,7 +18,7 @@
 <header class="top">
   <a class="brand" href="#annonces" aria-label="Sisme, accueil"><img src="icons/mark.svg" alt="" width="46" height="37"><span>Sisme</span></a>
   <nav class="nav" aria-label="Sections">
-    <a href="#annonces">Annonces</a><a href="#cours">Cours</a><a href="#infos">Infos</a><a href="#reglages">Réglages</a>
+    <a href="#annonces">Annonces</a><a href="#lexique">Lexique</a><a href="#cours">Cours</a><a href="#infos">Infos</a><a href="#reglages">Réglages</a>
   </nav>
   <div class="tools">
     <span id="fresh" class="fresh" role="status"></span>
@@ -31,6 +31,10 @@
   <div class="dhead"><h2 id="dlgt">Suivre une valeur</h2><button class="icon" id="dclose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <input id="q" type="search" placeholder="Nom ou code : ASML, semi, Bitcoin…" autocomplete="off" aria-label="Rechercher une valeur">
   <div id="hits"></div>
+</dialog>
+<dialog id="card" aria-labelledby="cardt">
+  <div class="dhead"><h2 id="cardt"></h2><button class="icon" id="cclose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="cardb"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Sisme a besoin de JavaScript.</noscript>
