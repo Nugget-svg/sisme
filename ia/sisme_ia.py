@@ -52,6 +52,30 @@ def dpapi(data, protect):
     finally:
         ctypes.windll.kernel32.LocalFree(out.p)
 
+def ask_secret(prompt):
+    """Lit la clé en affichant des étoiles, pour voir que le collage a marché."""
+    if os.name != "nt":
+        return getpass.getpass(prompt)
+    import msvcrt
+    print(prompt, end="", flush=True)
+    chars = []
+    while True:
+        c = msvcrt.getwch()
+        if c in "\r\n":
+            print(f"  ({len(chars)} caractères)")
+            return "".join(chars)
+        if c == "\x03":
+            raise KeyboardInterrupt
+        if c in "\x00\xe0":                           # touche spéciale : on ignore aussi son 2e code
+            msvcrt.getwch()
+        elif c == "\b":
+            if chars:
+                chars.pop()
+                print("\b \b", end="", flush=True)
+        elif c.isprintable() and not c.isspace():
+            chars.append(c)
+            print("*", end="", flush=True)
+
 def get_token(renew=False):
     f, win = HOME / "cle.bin", os.name == "nt"
     if f.exists() and not renew:
@@ -60,8 +84,8 @@ def get_token(renew=False):
         except OSError:
             pass
     print("\nColle ta clé GitHub (droit « Contents : Read and write » sur sisme), puis Entrée.")
-    print("Rien ne s'affiche pendant que tu colles, c'est normal. Clic droit pour coller.")
-    token = getpass.getpass("Clé : ").strip()
+    print("Clic droit ou Ctrl + V pour coller. Des étoiles doivent apparaître.")
+    token = ask_secret("Clé : ").strip()
     if not token:
         raise Stop("Aucune clé donnée.")
     try:
