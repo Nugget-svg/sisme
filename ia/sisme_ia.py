@@ -206,7 +206,7 @@ def forms(tok):
 def guard(text, allowed):
     """Retire les phrases avec un chiffre inconnu ou un conseil d'achat ou de vente."""
     keep = []
-    for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", str(text)).strip()):
+    for s in re.split(r"(?<=[.!?])\s+", re.sub(r"[\s{}]+", " ", str(text)).strip()):
         numbers = [forms(n) for n in NUM.findall(s)]
         if s and not ADVICE.search(s) and len(ENGLISH.findall(s)) < 2 and all(f & allowed for f in numbers):
             keep.append(s)
