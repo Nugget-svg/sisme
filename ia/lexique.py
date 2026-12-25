@@ -106,7 +106,7 @@ def spot_block(model, corpus):
     out = []
     for x in (r or {}).get("noms", []):
         n = re.sub(r"\s+", " ", str(x.get("nom", ""))).strip(" .,'’\"")
-        if 2 < len(n) < 50 and re.search(rf"(?<!\w){re.escape(n)}(?!\w)", corpus) and (x["type"] != "personne" or " " in n):
+        if 2 < len(n) < 50 and not n[0].islower() and re.search(rf"(?<!\w){re.escape(n)}(?!\w)", corpus) and (x["type"] != "personne" or " " in n):
             out.append((n, x["type"]))
     return out
 

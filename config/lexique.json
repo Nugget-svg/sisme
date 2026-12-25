@@ -281,6 +281,16 @@
    ],
    "theme": "Tech et crypto",
    "text": "Un fonds coté en bourse qui suit le prix du Bitcoin. On s'y expose sans gérer soi-même un portefeuille crypto."
+  },
+  {
+   "name": "Or",
+   "aliases": [
+    "gold",
+    "Gold",
+    "l'or"
+   ],
+   "theme": "Économie",
+   "text": "Un métal précieux que beaucoup d'investisseurs achètent quand ils ont peur de l'inflation ou d'une crise. Il ne verse ni intérêts ni dividendes."
   }
  ],
  "fiches": [
