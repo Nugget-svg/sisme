@@ -239,13 +239,13 @@ const plus = v => pct(v * 100);
 function radarCard(p) {
   const open = S.rdOpen === p.symbol, h = S.radar.history.find(x => x.symbol === p.symbol && x.date === p.date), seen = h && typeof h.ret === "number" && daysTo(p.date) <= -7;
   const row = el("article", { class: "rd" }, el("button", { "aria-expanded": String(open), onclick: () => { S.rdOpen = open ? null : p.symbol; const y = scrollY; render(); scrollTo(0, y); } },
-    el("span", {}, el("b", {}, p.name), el("span", { class: "dim" }, [p.sector, p.country, `${nf(p.cap, 1)} milliard${p.cap >= 2 ? "s" : ""} €`].filter(Boolean).join(" · "))),
+    el("span", {}, el("b", {}, p.name), el("span", { class: "dim" }, [p.sector, p.country, `${nf(p.cap, 1)} Md\u00a0€`].filter(Boolean).join(" · "))),
     seen ? el("span", { class: "pf" }, delta(h.ret * 100), el("span", { class: "dim" }, "World " + plus(h.world))) : null));
   if (!open) return row;
   row.append(el("div", { class: "in" }, p.about ? el("p", {}, p.about) : null,
     el("h3", { class: "up" }, "Pourquoi elle est là"), el("ul", {}, p.good.map(x => el("li", {}, x))),
     el("h3", { class: "moved" }, "À surveiller"), p.warn.length ? el("ul", {}, p.warn.map(x => el("li", {}, x))) : el("p", {}, "Aucune alerte dans les chiffres. Ça ne veut pas dire qu’il n’y a pas de risque."),
-    el("p", { class: "dim small", style: "margin-top:14px" }, [p.symbol, p.facts.pe ? `${nf(p.facts.pe, 0)} fois le bénéfice` : null, `${plus(p.facts.year)} en un an`, "repérée le " + short(p.date)].filter(Boolean).join(" · ")),
+    el("p", { class: "dim small", style: "margin-top:14px" }, [p.symbol, p.facts.pe ? `${nf(p.facts.pe, 0)} fois le bénéfice` : null, `${p.facts.year < 0 ? "−" : "+"}${nf(Math.abs(p.facts.year) * 100, 0)} % en un an`, "repérée le " + short(p.date)].filter(Boolean).join(" · ")),
     el("div", { class: "row" }, followed().has(p.symbol) ? el("span", { class: "dim" }, "Déjà suivie") : el("button", { class: "btn gold", onclick: () => follow({ s: p.symbol, n: p.name, t: "action" }) }, "Suivre"),
       el("a", { class: "btn", style: "text-decoration:none;color:inherit;display:inline-flex;align-items:center", href: "https://finance.yahoo.com/quote/" + encodeURIComponent(p.symbol), target: "_blank", rel: "noopener noreferrer" }, "Voir les comptes"))));
   return row;
@@ -261,7 +261,7 @@ function radarScore() {
 function viewRadar() {
   const w = S.radar.weeks[S.week] || S.radar.weeks[0], out = [el("h1", {}, "Radar")];
   if (!w) return [...out, el("div", { class: "empty" }, "La première sélection arrive avec le prochain passage de Sisme.")];
-  out.push(el("p", { class: "lead dim" }, `${w.picks.length} entreprises peu connues, choisies par calcul parmi ${nf(w.scanned, 0)} aux États-Unis et en Europe. `, el("b", { style: "color:var(--txt)" }, "À étudier, pas à acheter les yeux fermés.")));
+  out.push(el("p", { class: "lead dim" }, `${w.picks.length} entreprises dont on parle peu, choisies par calcul parmi ${nf(w.scanned, 0)} aux États-Unis et en Europe. `, el("b", { style: "color:var(--txt)" }, "À étudier, pas à acheter les yeux fermés.")));
   if (S.radar.weeks.length > 1) out.push(el("div", { class: "chips" }, S.radar.weeks.map((x, i) => el("button", { "aria-pressed": String(x === w), onclick: () => { S.week = i; S.rdOpen = null; render(); } }, i ? short(x.date) : "Cette semaine"))));
   out.push(...w.picks.map(radarCard), radarScore(),
     el("details", { style: "margin-top:18px" }, el("summary", { class: "dim" }, "Comment elles sont choisies"), el("p", { class: "dim small", style: "margin-top:10px" },

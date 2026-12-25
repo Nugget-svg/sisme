@@ -241,6 +241,8 @@ def study(q, d, today):
     if (num(i.get("beta")) or 0) > 1.6:
         warn.append("Action très nerveuse : elle bouge nettement plus que le marché.")
     job = next((m for k, m in METIERS if re.search(k, i.get("industry") or "")), None)
+    if re.search(r"(?i)\b(gambling|casino|slot games?|slots|betting|igaming)\b", i.get("longBusinessSummary") or ""):
+        job = next(m for k, m in METIERS if k.startswith("Gambling"))
     if job:
         warn.insert(0, job)
         score -= 5
@@ -303,6 +305,7 @@ def describe(name, text):
         return None
     try:
         model, _ = ia.pick_model()
+        text = re.sub(r"\s*(?:It|The company) was (?:founded|incorporated|formerly)[^.]*\.", "", text)
         r = ia.ask(model, f"Explique en français, en 2 phrases courtes, ce que vend ou fait l'entreprise {name}, et à quel type de clients. Mots simples, aucun compliment. Ne cite aucun pays ni aucun lieu.", text[:2500],
                    {"type": "object", "additionalProperties": False, "required": ["resume"], "properties": {"resume": {"type": "string"}}})
         return ia.guard((r or {}).get("resume", ""), ia.allowed_numbers(text)) or None
@@ -382,6 +385,15 @@ def main():
     today, stamp = now.date(), now.strftime("%Y-%m-%dT%H:%M:%SZ")
     last = old["weeks"][0]["date"] if old["weeks"] else None
     due = "--forcer" in sys.argv or not last or (today - date.fromisoformat(last)).days >= 7
+    if not due:                                      # présentation manquante : nouvel essai
+        for p in old["weeks"][0]["picks"]:
+            if not p.get("about"):
+                try:
+                    p["about"] = describe(p["name"], (yf().Ticker(p["symbol"]).info or {}).get("longBusinessSummary"))
+                    print(f"Présentation de {p['name']} : {p['about'] or 'toujours vide'}")
+                    path.write_text(json.dumps(old, ensure_ascii=False, separators=(",", ":"), allow_nan=False), "utf-8")
+                except Exception as e:
+                    print(f"Présentation de {p['name']} : {type(e).__name__}")
     if not due and (old.get("updated") or "")[:10] == today.isoformat():
         print("Radar déjà à jour aujourd'hui.")
         return
