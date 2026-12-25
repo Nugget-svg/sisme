@@ -43,7 +43,7 @@ Fais une clé par appareil : si tu perds ton GSM, supprime seulement la sienne. 
 
 ## IA locale (facultatif)
 Un programme sur ton PC résume les annonces avec LM Studio et publie le texte dans l'app, visible aussi sur GSM.
-1. Dans LM Studio, télécharge **Qwen3.5 9B, Q4_K_M**, puis démarre le serveur dans l'onglet **Developer**.
+1. Dans LM Studio, télécharge **Qwen3.5 4B, Q4_K_M**, puis démarre le serveur dans l'onglet **Developer**.
 2. Crée une clé GitHub limitée à `sisme`, avec seulement **Contents : Read and write**.
 3. Double-clique sur `ia/Lancer Sisme IA.bat` et colle la clé la première fois (des étoiles apparaissent). Windows la chiffre pour ta session. Pour la changer : `python sisme_ia.py --cle`.
 

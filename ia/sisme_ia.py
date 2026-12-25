@@ -112,20 +112,28 @@ def pick_model():
         raise Stop("LM Studio ne répond pas. Ouvre-le, puis démarre le serveur dans l'onglet Developer.")
     models = [m for m in models if m.get("type") != "embeddings" and "embed" not in m["id"].lower()]
     if not models:
-        raise Stop("Aucun modèle dans LM Studio. Télécharge d'abord Qwen3.5 9B (Q4_K_M).")
+        raise Stop(NO_MODEL)
     want = os.environ.get("SISME_MODELE")
-    qwen = lambda m: "qwen3.5-9b" in m["id"].lower()
+    # Un modèle 9B a fait redémarrer un PC avec 8 Go de mémoire vidéo : on ne choisit seul que le 4B.
+    small = lambda m: "qwen3.5-4b" in m["id"].lower()
     loaded = lambda m: m.get("state") == "loaded"
-    for test in (lambda m: want and want in m["id"], lambda m: qwen(m) and loaded(m), qwen, loaded, lambda m: True):
+    tests = [lambda m: want in m["id"]] if want else [lambda m: small(m) and loaded(m), small]
+    for test in tests:
         for m in models:
             if test(m):
+                others = [x["id"] for x in models if loaded(x) and x is not m]
+                if others:
+                    raise Stop(f"Un autre modèle est déjà chargé ({others[0]}). Décharge-le dans LM Studio, puis relance.")
                 return m["id"], loaded(m)
+    raise Stop(NO_MODEL)
+
+NO_MODEL = "Il manque le modèle Qwen3.5 4B (Q4_K_M, environ 3 Go). Télécharge-le dans LM Studio, puis relance."
 
 def load_model(model):
     """Charge le modèle avec assez de contexte. Sans effet sur un LM Studio trop ancien."""
     print("Chargement du modèle...", end=" ", flush=True)
     try:
-        r = json.loads(http(f"{LM}/api/v1/models/load", {"model": model, "context_length": 8192, "flash_attention": True}, timeout=300))
+        r = json.loads(http(f"{LM}/api/v1/models/load", {"model": model, "context_length": 8192}, timeout=300))
         print("ok")
         return r.get("instance_id")
     except (OSError, ValueError):
