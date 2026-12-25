@@ -126,7 +126,7 @@ function iaEvent(e) {
   const fixed = EXPLAIN.find(x => x[0].test(e.title)), part = (t, c, l) => l.length ? [el("h3", { class: c }, t), el("ul", {}, l)] : null;
   if (fixed) return el("section", { class: "ia" }, el("p", {}, fixed[1]), part("Souvent bien vu", "up", [el("li", {}, fixed[2])]), part("Souvent mal vu", "down", [el("li", {}, fixed[3])]),
     el("p", { class: "dim small" }, "Explication générale. C’est surtout l’écart avec les attentes qui fait bouger les cours."));
-  const x = S.ia.events[e.id]; if (!x || x.v !== 2) return null; // écrit par le modèle, toujours signalé comme tel
+  const x = S.ia.events[e.id]; if (!x || !(x.v >= 2)) return null; // écrit par le modèle, toujours signalé comme tel
   const li = l => (l || []).map(p => el("li", {}, p.text, " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null));
   return el("section", { class: "ia" }, el("p", {}, x.resume), part("Points favorables", "up", li(x.hausse)), part("Points défavorables", "down", li(x.baisse)),
     x.past ? [el("h3", {}, "Les fois précédentes"), el("p", {}, x.past)] : null,
