@@ -1,0 +1,96 @@
+name: Sisme IA
+
+# Résume les annonces avec un petit modèle, sur les serveurs de GitHub.
+on:
+  workflow_run:
+    workflows: [Sisme]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ia.yml", "ia/sisme_ia.py"]
+
+concurrency:
+  group: sisme-ia
+  cancel-in-progress: false
+
+env:
+  MOTEUR: b13710
+  MOTEUR_SHA: 6ba5cdcfdaba4168a839c376a87619314eaa0fa2722d8e2653572556d8387c1c
+  MODELE: https://huggingface.co/lmstudio-community/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf
+
+jobs:
+  resumes:
+    # après chaque collecte programmée ou lancée à la main, pas après un simple changement de fichier
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    outputs:
+      change: ${{ steps.save.outputs.change }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/ia
+          key: ia-${{ env.MOTEUR }}-qwen3.5-4b-q4km-1
+      - name: Télécharger le moteur et le modèle
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/ia/moteur
+          curl -fsSL --retry 3 -o /tmp/moteur.tgz "https://github.com/ggml-org/llama.cpp/releases/download/$MOTEUR/llama-$MOTEUR-bin-ubuntu-x64.tar.gz"
+          echo "$MOTEUR_SHA  /tmp/moteur.tgz" | sha256sum -c -
+          tar xzf /tmp/moteur.tgz -C ~/ia/moteur
+          curl -fsSL --retry 3 -o ~/ia/modele.gguf "$MODELE"
+          sha256sum ~/ia/modele.gguf
+          ls -l ~/ia/modele.gguf
+      - name: Démarrer le modèle
+        run: |
+          s=$(find ~/ia/moteur -name llama-server -type f | head -1)
+          export LD_LIBRARY_PATH="$(dirname "$s")"
+          nohup "$s" -m ~/ia/modele.gguf --alias qwen3.5-4b --host 127.0.0.1 --port 1234 -c 8192 -np 1 -t "$(nproc)" --jinja --reasoning-budget 0 > /tmp/serveur.log 2>&1 &
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:1234/health > /dev/null && exit 0; sleep 2; done
+          tail -40 /tmp/serveur.log; exit 1
+      - name: Écrire les résumés
+        env:
+          SISME_DOSSIER: site/data
+          SISME_LM: http://127.0.0.1:1234
+          PYTHONUNBUFFERED: "1"
+        run: python3 ia/sisme_ia.py
+      - id: save
+        name: Enregistrer
+        run: |
+          git config user.name "sisme-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/ia.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Résumés de l'IA"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "change=oui" >> "$GITHUB_OUTPUT"
+
+  publier:
+    needs: resumes
+    if: needs.resumes.outputs.change == 'oui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v5

@@ -41,13 +41,12 @@ Fais une clé par appareil : si tu perds ton GSM, supprime seulement la sienne. 
 - **+** : suit une action, un ETF, un indice ou une crypto. Un code absent de la liste s'ajoute avec son code Yahoo Finance.
 - **Tracé de sismographe** : plus il est ample, plus l'annonce est importante (1 à 5).
 
-## IA locale (facultatif)
-Un programme sur ton PC résume les annonces avec LM Studio et publie le texte dans l'app, visible aussi sur GSM.
-1. Dans LM Studio, télécharge **Qwen3.5 4B, Q4_K_M**, puis démarre le serveur dans l'onglet **Developer**.
-2. Crée une clé GitHub limitée à `sisme`, avec seulement **Contents : Read and write**.
-3. Double-clique sur `ia/Lancer Sisme IA.bat` et colle la clé la première fois (des étoiles apparaissent). Windows la chiffre pour ta session. Pour la changer : `python sisme_ia.py --cle`.
+## Résumés de l'IA
+Après chaque collecte programmée, `.github/workflows/ia.yml` fait tourner un petit modèle (Qwen3.5 4B) sur les serveurs de GitHub. Rien à installer, aucune clé. Le programme est `ia/sisme_ia.py`.
 
-Relance-le quand tu veux de nouveaux résumés. Les phrases qui contiennent un chiffre absent des sources ou un conseil d'achat sont retirées automatiquement. Les textes sont publics, comme le reste du projet.
+Les phrases qui contiennent un chiffre absent des sources ou un conseil d'achat sont retirées automatiquement. Pour couper l'IA : onglet **Actions > Sisme IA > ... > Disable workflow**.
+
+Le même programme peut tourner sur un PC avec LM Studio et Qwen3.5 4B : `ia/Lancer Sisme IA.bat`, avec une clé GitHub limitée à `sisme` (**Contents : Read and write**).
 
 ## Ce qui est public
 Le projet est public : les noms que tu suis sont visibles. N'écris jamais de montants ni de positions dedans.

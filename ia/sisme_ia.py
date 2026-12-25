@@ -17,7 +17,8 @@ GITHUB = os.environ.get("SISME_GITHUB", "https://api.github.com")
 LM = os.environ.get("SISME_LM", "http://localhost:1234")
 FEED = os.environ.get("SISME_FEED", "https://feeds.finance.yahoo.com/rss/2.0/headline")
 HOME = Path(os.environ.get("SISME_HOME", Path(os.environ.get("APPDATA", Path.home() / ".config")) / "Sisme"))
-MAX_EVENTS = 12
+LOCAL = os.environ.get("SISME_DOSSIER")       # sur GitHub : lit et écrit directement les fichiers du projet
+MAX_EVENTS = 8 if LOCAL else 12
 DAYS_MINE, DAYS_OTHERS = 75, 30      # plus loin pour les valeurs suivies
 UA = {"User-Agent": "SismeIA/1.0"}
 
@@ -34,6 +35,8 @@ def http(url, body=None, headers=None, method=None, timeout=30):
         return r.read()
 
 def site(name):
+    if LOCAL:
+        return json.loads((Path(LOCAL) / name).read_text("utf-8"))
     return json.loads(http(f"{SITE}{name}?t={int(time.time())}"))
 
 
@@ -147,7 +150,7 @@ def unload_model(instance):
         pass
 
 def ask(model, task, context, schema):
-    body = {"model": model, "temperature": 0.2, "max_tokens": 3000, "stream": False,
+    body = {"model": model, "temperature": 0.2, "max_tokens": 3000, "stream": False, "chat_template_kwargs": {"enable_thinking": False},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"{task}\n\n<textes>\n{context}\n</textes>"}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "reponse", "strict": True, "schema": schema}}}
     try:
@@ -319,14 +322,21 @@ def do_brief(model, news, assets):
             pts.append({"text": t, "url": l[0]["url"]})
     return pts or None
 
+def merge(cur, new):
+    today = date.today().isoformat()
+    ev = {k: v for k, v in {**cur.get("events", {}), **new["events"]}.items() if v["date"] >= today}
+    return {"brief": new["brief"] or cur.get("brief"), "events": ev}
+
 def publish(token, new):
+    if LOCAL:
+        f = Path(LOCAL) / "ia.json"
+        f.write_text(json.dumps(merge(json.loads(f.read_text("utf-8")), new), ensure_ascii=False, separators=(",", ":")), "utf-8")
+        return
     path = f"{GITHUB}/repos/{REPO}/contents/site/data/ia.json"
     for attempt in range(3):                          # l'autre PC a pu publier entre-temps : on relit et on fusionne
         f = json.loads(http(path, headers=gh_headers(token)))
         cur = json.loads(base64.b64decode(f["content"]))
-        today = date.today().isoformat()
-        ev = {k: v for k, v in {**cur.get("events", {}), **new["events"]}.items() if v["date"] >= today}
-        out = {"brief": new["brief"] or cur.get("brief"), "events": ev}
+        out = merge(cur, new)
         content = base64.b64encode(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode()).decode()
         try:
             http(path, {"message": "Résumés de l'IA locale", "content": content, "sha": f["sha"], "branch": "main"}, gh_headers(token), "PUT")
@@ -340,7 +350,7 @@ def main():
     print("Sisme IA\n--------")
     model, ready = pick_model()
     print(f"Modèle : {model}")
-    token = get_token("--cle" in sys.argv)
+    token = None if LOCAL else get_token("--cle" in sys.argv)
     instance = None if ready else load_model(model)
     try:
         work(model, token)
@@ -370,12 +380,14 @@ def work(model, token):
     new = {"brief": {"made": stamp, "model": model, "points": pts} if pts else None, "events": {}}
     for i, e in enumerate(todo, 1):
         print(f"[{i}/{len(todo)}] {e['title']}...", end=" ", flush=True)
+        start = time.time()
         r = do_event(model, e, followed.get(e.get("symbol")), news)
         if r:
             new["events"][e["id"]] = {"made": stamp, "model": model, **r}
-        print("ok" if r else "réponse écartée")
+        print("ok" if r else "réponse écartée", f"({time.time() - start:.0f} s)")
     if not new["brief"] and not new["events"]:
-        raise Stop("Rien de nouveau à publier.")
+        print("Rien de nouveau à publier.")
+        return
     try:
         publish(token, new)
     except urllib.error.HTTPError as e:

@@ -121,13 +121,13 @@ function iaEvent(e) { // avis écrit par le modèle local, toujours signalé com
   const part = (t, c, l) => l && l.length ? [el("h3", { class: c }, t), el("ul", {}, l.map(s => el("li", {}, s)))] : null;
   return el("section", { class: "ia" }, el("p", {}, x.resume), part("Peut faire monter", "up", x.hausse), part("Peut faire baisser", "down", x.baisse), part("Incertain", "moved", x.incertain),
     x.sources?.length ? [el("h3", {}, "Articles utilisés"), el("ul", {}, x.sources.filter(s => safe(s.url)).map(s => el("li", {}, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.title))))] : null,
-    el("p", { class: "dim small" }, `Écrit par ton IA locale ${ago(x.made)}. Elle peut se tromper : vérifie avant de décider.`));
+    el("p", { class: "dim small" }, `Écrit par la petite IA de Sisme ${ago(x.made)}. Elle peut se tromper : vérifie avant de décider.`));
 }
 function iaBrief() {
   const b = S.ia.brief; if (!b) return null;
   const d = el("details", { class: "brief", open: store.get("brief", true) }, el("summary", {}, el("h2", {}, "L’essentiel"), el("span", { class: "dim small" }, ago(b.made))),
     el("ul", {}, b.points.map(p => el("li", {}, p.text, " ", safe(p.url) ? el("a", { href: p.url, target: "_blank", rel: "noopener noreferrer" }, "source") : null))),
-    el("p", { class: "dim small" }, "Écrit par ton IA locale à partir des titres de presse. Elle peut se tromper."));
+    el("p", { class: "dim small" }, "Écrit par la petite IA de Sisme à partir des titres de presse. Elle peut se tromper."));
   d.addEventListener("toggle", () => store.set("brief", d.open)); return d;
 }
 function since() {
