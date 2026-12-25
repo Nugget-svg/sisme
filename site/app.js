@@ -131,9 +131,10 @@ function viewEvents() {
   out.push(el("div", { class: "tabs", role: "tablist" }, TABS.map(([id, label, m]) => el("button", { role: "tab", "aria-selected": String(S.tab === id), onclick: () => { S.tab = id; S.open = null; store.set("tab", id); render(); } }, label, el("i", {}, String(S.events.filter(e => inTab(e, m) && inCat(e)).length))))));
   out.push(el("div", { class: "chips" }, CATS.map(([id, label]) => el("button", { "aria-pressed": String(S.cat === id), onclick: () => { S.cat = id; S.open = null; render(); } }, label))));
   const list = S.events.filter(e => inTab(e, max) && inCat(e)).sort((a, b) => evDay(a).localeCompare(evDay(b)) || b.magnitude - a.magnitude);
-  if (!list.length) {
-    const next = S.events.filter(e => inTab(e, 9999) && inCat(e)).sort((a, b) => evDay(a).localeCompare(evDay(b)))[0];
-    out.push(el("div", { class: "empty" }, S.tab === "jour" ? "Rien de prévu aujourd’hui." : "Rien de prévu sur cette période.", next ? ` Prochaine annonce : ${next.title}, le ${short(evDay(next))}.` : ""));
+  if (!list.length) { // période vide : on montre quand même la suite
+    const next = S.events.filter(e => inTab(e, 9999) && inCat(e)).sort((a, b) => evDay(a).localeCompare(evDay(b)) || b.magnitude - a.magnitude).slice(0, 5);
+    out.push(el("div", { class: "empty" }, (S.tab === "jour" ? "Rien de prévu aujourd’hui." : "Rien de prévu sur cette période.") + (next.length ? " Voici les prochaines annonces." : "")));
+    list.push(...next);
   }
   let day = null;
   for (const e of list) {
