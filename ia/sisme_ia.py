@@ -149,9 +149,9 @@ def unload_model(instance):
     except OSError:
         pass
 
-def ask(model, task, context, schema):
+def ask(model, task, context, schema, system=None):
     body = {"model": model, "temperature": 0.1, "max_tokens": 3000, "stream": False, "chat_template_kwargs": {"enable_thinking": False},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"{task}\n\n<textes>\n{context}\n</textes>"}],
+            "messages": [{"role": "system", "content": system or SYSTEM}, {"role": "user", "content": f"{task}\n\n<textes>\n{context}\n</textes>"}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "reponse", "strict": True, "schema": schema}}}
     try:
         js = json.loads(http(f"{LM}/v1/chat/completions", body, timeout=900))
