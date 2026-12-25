@@ -215,7 +215,7 @@ function drawChart(cv, tip, marks, a, p, q) {
     if (hover === null) tip.append(el("span", { class: "dim" }, "Sur la période : "), delta((C.at(-1) / C[s] - 1) * 100));
     else tip.append(el("b", {}, fmt(D[i], { day: "numeric", month: "long", year: "numeric" })), " · " + price(C[i], p.currency), Z && Y[i] !== null ? el("span", {}, " · ", delta(Y[i])) : "");
     if (Z && Z[i] !== null) tip.append(el("span", { style: "color:var(--blue)" }, ` · ${name2} `), delta(Z[i]));
-    if (m) tip.append(el("br"), `${m.t}, réaction du jour : `, delta(m.r));
+    if (m) tip.append(el("br"), typeof m.eps === "number" ? `Résultats : bénéfice de ${nf(m.eps)}${typeof m.exp === "number" ? ` par action, ${nf(m.exp)} attendu` : " par action"}. Réaction : ` : `${m.t}, réaction : `, delta(m.r));
   };
   const at = e => { let i = cv._x(e.clientX - cv.getBoundingClientRect().left); const m = M.map(m => [Math.abs(m.i - i), m.i]).sort((a, b) => a[0] - b[0])[0]; if (m && m[0] <= cv._near) i = m[1]; hover = i; paint(); say(); };
   cv.addEventListener("pointermove", at); cv.addEventListener("pointerdown", at);

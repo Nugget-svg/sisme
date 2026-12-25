@@ -273,35 +273,53 @@ def reaction(dates, closes, accepted):
     return None
 
 def update_marks(assets):
-    """Dates réelles des résultats passés : formulaires 8-K (point 2.02) déposés à la SEC."""
-    tick = get("https://www.sec.gov/files/company_tickers.json").json()
-    ciks, catalog = {}, []
-    for r in tick.values():
-        ciks.setdefault(r["ticker"], r["cik_str"])
-        name = r["title"].title() if r["title"].isupper() else r["title"]
-        catalog.append({"s": r["ticker"], "n": name, "t": "action"})
-    extra = load(CONF / "catalog_extra.json", [])
-    known = {e["s"] for e in extra}
-    save(DATA / "catalog.json", extra + [c for c in catalog if c["s"] not in known])
+    """Résultats passés d'après Yahoo : date, bénéfice attendu et publié, réaction du cours."""
+    import yfinance as yf
+    stocks = [a for a in assets if a["type"] == "action"]
     n = 0
-    for a in assets:
+    for a in stocks:
         f = DATA / "prices" / f"{slug(a['symbol'])}.json"
         p = load(f, None)
-        if a["type"] != "action" or a["symbol"] not in ciks or not p:
+        if not p:
             continue
-        rec = get(f"https://data.sec.gov/submissions/CIK{int(ciks[a['symbol']]):010d}.json").json()["filings"]["recent"]
-        marks = []
-        for form, items, acc in zip(rec["form"], rec["items"], rec["acceptanceDateTime"]):
-            if form == "8-K" and "2.02" in items.split(","):
-                r = reaction(p["d"], p["c"], datetime.fromisoformat(acc.replace("Z", "+00:00")))
-                if r:
-                    marks.append({"d": r[0], "t": "Résultats publiés", "r": r[1]})
+        try:
+            table = yf.Ticker(a["symbol"]).get_earnings_dates(limit=28)
+        except Exception:
+            continue
+        marks = {}
+        for at, row in (table.iterrows() if table is not None else ()):
+            eps = num(row.get("Reported EPS"))
+            if eps is None or at > now():
+                continue
+            r = reaction(p["d"], p["c"], at.to_pydatetime())
+            if r:
+                marks[r[0]] = {"d": r[0], "t": "Résultats publiés", "r": r[1], "eps": eps, "exp": num(row.get("EPS Estimate"))}
         if marks:
-            p["marks"] = sorted({m["d"]: m for m in marks}.values(), key=lambda m: m["d"])
+            p["marks"] = sorted(marks.values(), key=lambda m: m["d"])
             save(f, p)
             n += 1
-        time.sleep(0.2)
-    return None, f"{len(catalog)} titres au catalogue, historique pour {n} entreprises"
+        time.sleep(0.5)
+    if stocks and not n:
+        raise RuntimeError("aucun historique reçu")
+    return None, f"{n} sur {len(stocks)}"
+
+def update_catalog():
+    """Valeurs proposées par le bouton + : liste maison, puis grands indices mondiaux."""
+    from pytickersymbols import PyTickerSymbols
+    out = load(CONF / "catalog_extra.json", [])
+    out += [{"s": m["symbol"], "n": m["name"], "t": "action"} for m in load(CONF / "majors.json", {"companies": []})["companies"]]
+    known = {c["s"] for c in out}
+    for s in PyTickerSymbols().get_all_stocks():
+        code = s.get("symbol") or ""
+        if s.get("country") == "United States":
+            code = code.replace(".", "-")            # BRK.B s'écrit BRK-B chez Yahoo
+        elif "." not in code:                        # code local sans place boursière
+            code = next((y["yahoo"] for y in s.get("symbols", []) if y.get("yahoo")), "")
+        if code and code not in known:
+            known.add(code)
+            out.append({"s": code, "n": s["name"], "t": "action"})
+    save(DATA / "catalog.json", out)
+    return None, f"{len(out)} valeurs"
 
 
 # ---------- presse ----------
@@ -394,7 +412,8 @@ def main():
     save(DATA / "events.json", sorted(events, key=lambda e: (e["date"], -e["magnitude"], e["title"])))
 
     health.run("Yahoo Finance (cours)", lambda: update_prices(assets), None)
-    health.run("SEC (résultats passés)", lambda: update_marks(assets), None)
+    health.run("Yahoo Finance (résultats passés)", lambda: update_marks(assets), None)
+    health.run("Catalogue du bouton +", update_catalog, None)
 
     news = health.run("Yahoo Finance (presse)", lambda: yahoo_news(assets), [])
     for name, url, kind in NEWS_FEEDS:
@@ -404,7 +423,7 @@ def main():
         news += health.run(name, feed, [])
     save(DATA / "news.json", merge_news(load(DATA / "news.json", []), news, today))
     save(DATA / "meta.json", {"updated": stamp, "sources": health.items})
-    if not any(s["ok"] for s in health.items if not s["name"].startswith("Calendrier")):
+    if not any(s["ok"] for s in health.items if not s["name"].startswith(("Calendrier", "Catalogue"))):
         sys.exit("Toutes les sources en ligne sont en panne.")
 
 if __name__ == "__main__":
