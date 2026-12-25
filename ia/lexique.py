@@ -15,7 +15,7 @@ DATA = Path(os.environ.get("SISME_DOSSIER") or ROOT / "site" / "data")
 WIKI = os.environ.get("SISME_WIKI", "https://{}.wikipedia.org/w/api.php")
 OWNER = os.environ.get("GITHUB_REPOSITORY_OWNER", "Nugget-svg")
 UA = {"User-Agent": f"Sisme/1.0 (https://github.com/{OWNER}/sisme)"}
-NEW_PER_RUN, KEEP_DAYS = 12, 30
+NEW_PER_RUN, KEEP_DAYS, VERSION = 12, 30, 2
 
 PERSON = re.compile(r"(?i)\b(business(?:man|woman|person)|investor|economist|banker|politician|president of|executive|entrepreneur|billionaire|chairman|chair of|central bank|engineer|financier|philanthropist|developer|lawyer|minister|governor)")
 THING = re.compile(r"(?i)\b(compan|corporation|conglomerate|bank|fund|firm|manufacturer|retailer|cryptocurrency|blockchain|agency|institution|exchange|software|semiconductor|developer|publisher|organi[sz]ation|regulator|index|service|subsidiary|automaker|airline|maker|provider|platform|network|token|stablecoin|studio|central bank)")
@@ -34,10 +34,11 @@ def tidy(text):
     """Début de l'introduction : 2 ou 3 phrases, sans prononciation ni parenthèses vides."""
     t = re.sub(r"\s+", " ", text or "")
     t = re.sub(r"\s*\((?:[^()]*(?:prononc|pronounced|API|IPA|/|écouter|\[)[^()]*|[\s,;]*)\)", "", t)
+    t = re.sub(r"\s*\[[^\]]{2,40}\]", "", t)              # prononciation entre crochets
     t = re.sub(r"\s+([,.])", r"\1", t).strip()
     out = ""
     for s in re.split(r"(?<=[a-zà-ÿ0-9»)]{3}[.!?])\s+(?=[A-ZÀ-Ý«])", t):
-        if out and len(out) + len(s) > 460:
+        if len(out) > 160 and len(out) + len(s) > 460:
             break
         out = f"{out} {s}".strip()
         if len(out) > 260:
@@ -77,11 +78,23 @@ def make(model, name, aliases, kind, title, stamp, seed):
     text = page["text"] or translate(model, name, page["en"])
     if not text:
         return None
-    return {"name": name, "aliases": aliases, "type": kind, "short": page["short"], "text": text, "made": stamp, "wiki": title,
+    return {"name": name, "aliases": aliases, "type": kind, "short": page["short"], "text": text, "made": stamp, "wiki": title, "v": VERSION,
             "url": f"https://{page['lang']}.wikipedia.org/wiki/{urllib.parse.quote(page['title'].replace(' ', '_'))}"}
 
 def spot(model, corpus):
-    """Noms cités, vérifiés mot pour mot dans les textes."""
+    """Noms cités, vérifiés mot pour mot. Par petits blocs : le modèle oublie moins de noms."""
+    lines, blocks = corpus.split("\n"), [""]
+    for l in lines:
+        if len(blocks[-1]) + len(l) > 2200:
+            blocks.append("")
+        blocks[-1] += l + "\n"
+    found = {}
+    for b in blocks[:5]:
+        for n, k in spot_block(model, b):
+            found.setdefault(n, k)
+    return list(found.items())
+
+def spot_block(model, corpus):
     r = ia.ask(model, "Liste les personnes, entreprises, organismes publics et cryptomonnaies cités dans ces textes. Recopie chaque nom exactement, "
                "sans titre ni fonction, une seule fois. N'ajoute aucun nom absent.", corpus, NAMES)
     out = []
@@ -106,7 +119,7 @@ def main():
     def add(name, aliases, kind, title, seed):
         nonlocal errors
         prev = have.get(title)
-        if prev and fresh(prev["made"], KEEP_DAYS):
+        if prev and prev.get("v") == VERSION and fresh(prev["made"], KEEP_DAYS):
             entries[title] = {**prev, "name": name, "aliases": aliases} if seed else prev
             return True
         try:
@@ -124,6 +137,9 @@ def main():
     for s in conf["fiches"]:
         if not add(s["name"], s["aliases"], s["type"], s["wiki"], True):
             print(f"  {s['name']} : pas de fiche")
+        elif s.get("texte") or s.get("court"):       # correction écrite à la main
+            e = entries[s["wiki"]]
+            entries[s["wiki"]] = {**e, "text": s.get("texte") or e["text"], "short": s.get("court") or e["short"], "main": bool(s.get("texte"))}
     for t, e in have.items():                        # fiches ajoutées par l'IA les jours précédents
         if t not in entries:
             add(e["name"], e["aliases"], e["type"], t, False)
@@ -135,8 +151,9 @@ def main():
         texts += [v["resume"]] + [p["text"] for k in ("hausse", "baisse") for p in v[k]]
     corpus = "\n".join(texts + [n["title"] for n in news[:40]])[:9000]
     known = {a.lower() for e in entries.values() for a in [e["name"], *e["aliases"]]} | {a.lower() for n in conf["notions"] for a in [n["name"], *n["aliases"]]}
-    tried = 0
-    for name, kind in spot(model, corpus):
+    tried, names = 0, spot(model, corpus)
+    print(f"{len(names)} noms repérés : " + ", ".join(n for n, _ in names))
+    for name, kind in names:
         if name.lower() in known or name in ignored or tried >= NEW_PER_RUN:
             continue
         known.add(name.lower())

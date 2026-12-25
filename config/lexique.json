@@ -1,5 +1,5 @@
 {
- "_aide": "« notions » : fiches écrites à la main. « fiches » : page de Wikipédia en anglais à utiliser, avec les noms qui y mènent. L'IA ajoute seule les noms qui manquent.",
+ "_aide": "« notions » : fiches écrites à la main. « fiches » : page de Wikipédia en anglais à utiliser, avec les noms qui y mènent. L'IA ajoute seule les noms qui manquent. « texte » et « court » remplacent la page quand elle est périmée ou peu claire.",
  "notions": [
   {
    "name": "Action",
@@ -339,7 +339,9 @@
    "aliases": [
     "Broadcom"
    ],
-   "type": "entreprise"
+   "type": "entreprise",
+   "court": "entreprise américaine de puces et de logiciels",
+   "texte": "Broadcom conçoit des puces pour les réseaux, les téléphones et les centres de données, dont des puces sur mesure pour l'IA. Le groupe vend aussi des logiciels aux entreprises, notamment VMware."
   },
   {
    "wiki": "Tesla, Inc.",
@@ -548,7 +550,8 @@
    "aliases": [
     "Costco"
    ],
-   "type": "entreprise"
+   "type": "entreprise",
+   "court": "grande distribution américaine"
   },
   {
    "wiki": "Take-Two Interactive",
@@ -643,7 +646,9 @@
     "Jerome Powell",
     "Powell"
    ],
-   "type": "personne"
+   "type": "personne",
+   "court": "ancien président de la Fed",
+   "texte": "Jerome Powell, né en 1953 à Washington, est un avocat et banquier américain. Il a présidé la Réserve fédérale, la banque centrale des États-Unis, à partir de 2018. Kevin Warsh lui a succédé en 2026."
   },
   {
    "wiki": "Kevin Warsh",
@@ -736,7 +741,8 @@
    "aliases": [
     "SpaceX"
    ],
-   "type": "entreprise"
+   "type": "entreprise",
+   "court": "entreprise spatiale américaine"
   },
   {
    "wiki": "OpenAI",

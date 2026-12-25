@@ -150,7 +150,7 @@ function mentionsOf(e) {
 function cardBody(e) {
   const m = mentionsOf(e);
   return [el("p", {}, e.text), m.length ? [el("h3", {}, "Pourquoi on en parle"), el("ul", {}, m.slice(0, 3).map(n => el("li", {}, safe(n.url) ? el("a", { href: n.url, target: "_blank", rel: "noopener noreferrer" }, n.title) : n.title)))] : null,
-    e.url ? el("p", { class: "dim small", style: "margin-top:12px" }, "D’après ", el("a", { href: /^https:\/\/[a-z]+\.wikipedia\.org\//.test(e.url) ? e.url : null, target: "_blank", rel: "noopener noreferrer" }, "Wikipédia"), " (CC BY-SA), fiche du " + new Date(e.made).toLocaleDateString("fr-BE") + ".") : null];
+    e.url ? el("p", { class: "dim small", style: "margin-top:12px" }, "D’après ", el("a", { href: /^https:\/\/[a-z]+\.wikipedia\.org\//.test(e.url) ? e.url : null, target: "_blank", rel: "noopener noreferrer" }, "Wikipédia"), e.main ? ", texte écrit pour Sisme, fiche du " : " (CC BY-SA), fiche du " + new Date(e.made).toLocaleDateString("fr-BE") + ".") : null];
 }
 function showCard(e) {
   $("#cardt").textContent = e.name;
