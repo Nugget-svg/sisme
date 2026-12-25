@@ -64,17 +64,18 @@ def translate(model, name, text):
     return ia.guard((r or {}).get("resume", ""), ia.allowed_numbers(text))
 
 def make(model, name, aliases, kind, title, stamp, seed):
-    page = lookup(title)
+    # Un nom seul peut être ambigu (Caterpillar : la chenille ou l'entreprise) : on essaie aussi les formes usuelles.
+    tries = [title] if seed or kind == "personne" else [title, f"{title} Inc.", f"{title} (company)", f"{title} Markets", f"{title} Corporation"]
+    page = None
+    for x in tries:
+        page = lookup(x)
+        if page and (seed or (PERSON if kind == "personne" else THING).search(page["desc"])):
+            break
+        page = None
     if not page:
         return None
-    if not seed:                                     # nom trouvé par l'IA : la page doit bien parler d'économie
-        if kind == "personne":
-            if not PERSON.search(page["desc"]):
-                return None
-        elif not THING.search(page["desc"]):
-            return None
-        else:
-            kind = "crypto" if CRYPTO.search(page["desc"]) else "organisme" if PUBLIC.search(page["desc"]) else "entreprise"
+    if not seed and kind != "personne":
+        kind = "crypto" if CRYPTO.search(page["desc"]) else "organisme" if PUBLIC.search(page["desc"]) else "entreprise"
     text = page["text"] or translate(model, name, page["en"])
     if not text:
         return None
@@ -168,6 +169,12 @@ def main():
         print(f"  {name} ({kind}) : {'ajouté' if ok else 'écarté'}")
         if not ok and errors == before:
             ignored[name] = stamp
+    seeds, urls = {s["wiki"] for s in conf["fiches"]}, set()
+    for k in sorted(entries, key=lambda k: k not in seeds):      # deux noms, une seule page : on garde la fiche de départ
+        if entries[k]["url"] in urls:
+            del entries[k]
+        else:
+            urls.add(entries[k]["url"])
     notions = [{"name": n["name"], "aliases": n["aliases"], "type": "notion", "short": n["theme"], "text": n["text"]} for n in conf["notions"]]
     path.write_text(json.dumps({"updated": stamp, "entries": notions + list(entries.values()), "ignored": ignored}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     print(f"Lexique : {len(notions)} notions, {len(entries)} fiches, {errors} erreurs")
