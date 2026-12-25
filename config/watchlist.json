@@ -1,0 +1,13 @@
+{
+  "assets": [
+    {"symbol": "TTWO", "name": "Take-Two Interactive", "type": "action"},
+    {"symbol": "^GSPC", "name": "S&P 500", "type": "indice"},
+    {"symbol": "IWDA.AS", "name": "MSCI World (iShares Core)", "type": "etf"},
+    {"symbol": "NVDA", "name": "Nvidia", "type": "action"},
+    {"symbol": "ASML", "name": "ASML", "type": "action"},
+    {"symbol": "TSM", "name": "TSMC", "type": "action"},
+    {"symbol": "DIS", "name": "Disney", "type": "action"},
+    {"symbol": "BTC-USD", "name": "Bitcoin", "type": "crypto"},
+    {"symbol": "ETH-USD", "name": "Ethereum", "type": "crypto"}
+  ]
+}

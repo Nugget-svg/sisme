@@ -1,0 +1,235 @@
+{
+ "_aide": "Grandes entreprises affichées même si tu ne les suis pas : elles pèsent lourd dans le S&P 500, le World ou un secteur. La note est leur magnitude (1 à 5).",
+ "companies": [
+  {
+   "symbol": "AAPL",
+   "name": "Apple",
+   "magnitude": 5
+  },
+  {
+   "symbol": "MSFT",
+   "name": "Microsoft",
+   "magnitude": 5
+  },
+  {
+   "symbol": "GOOGL",
+   "name": "Alphabet (Google)",
+   "magnitude": 5
+  },
+  {
+   "symbol": "AMZN",
+   "name": "Amazon",
+   "magnitude": 5
+  },
+  {
+   "symbol": "META",
+   "name": "Meta",
+   "magnitude": 5
+  },
+  {
+   "symbol": "NVDA",
+   "name": "Nvidia",
+   "magnitude": 5
+  },
+  {
+   "symbol": "AVGO",
+   "name": "Broadcom",
+   "magnitude": 5
+  },
+  {
+   "symbol": "TSLA",
+   "name": "Tesla",
+   "magnitude": 4
+  },
+  {
+   "symbol": "TSM",
+   "name": "TSMC",
+   "magnitude": 4
+  },
+  {
+   "symbol": "ASML",
+   "name": "ASML",
+   "magnitude": 4
+  },
+  {
+   "symbol": "LLY",
+   "name": "Eli Lilly",
+   "magnitude": 3
+  },
+  {
+   "symbol": "JPM",
+   "name": "JPMorgan Chase",
+   "magnitude": 4
+  },
+  {
+   "symbol": "V",
+   "name": "Visa",
+   "magnitude": 3
+  },
+  {
+   "symbol": "MA",
+   "name": "Mastercard",
+   "magnitude": 3
+  },
+  {
+   "symbol": "WMT",
+   "name": "Walmart",
+   "magnitude": 4
+  },
+  {
+   "symbol": "XOM",
+   "name": "ExxonMobil",
+   "magnitude": 3
+  },
+  {
+   "symbol": "UNH",
+   "name": "UnitedHealth",
+   "magnitude": 3
+  },
+  {
+   "symbol": "JNJ",
+   "name": "Johnson & Johnson",
+   "magnitude": 3
+  },
+  {
+   "symbol": "PG",
+   "name": "Procter & Gamble",
+   "magnitude": 3
+  },
+  {
+   "symbol": "ORCL",
+   "name": "Oracle",
+   "magnitude": 4
+  },
+  {
+   "symbol": "COST",
+   "name": "Costco",
+   "magnitude": 3
+  },
+  {
+   "symbol": "HD",
+   "name": "Home Depot",
+   "magnitude": 3
+  },
+  {
+   "symbol": "BAC",
+   "name": "Bank of America",
+   "magnitude": 3
+  },
+  {
+   "symbol": "GS",
+   "name": "Goldman Sachs",
+   "magnitude": 3
+  },
+  {
+   "symbol": "MS",
+   "name": "Morgan Stanley",
+   "magnitude": 3
+  },
+  {
+   "symbol": "NFLX",
+   "name": "Netflix",
+   "magnitude": 4
+  },
+  {
+   "symbol": "AMD",
+   "name": "AMD",
+   "magnitude": 4
+  },
+  {
+   "symbol": "MU",
+   "name": "Micron",
+   "magnitude": 4
+  },
+  {
+   "symbol": "INTC",
+   "name": "Intel",
+   "magnitude": 3
+  },
+  {
+   "symbol": "QCOM",
+   "name": "Qualcomm",
+   "magnitude": 3
+  },
+  {
+   "symbol": "AMAT",
+   "name": "Applied Materials",
+   "magnitude": 3
+  },
+  {
+   "symbol": "LRCX",
+   "name": "Lam Research",
+   "magnitude": 3
+  },
+  {
+   "symbol": "KO",
+   "name": "Coca-Cola",
+   "magnitude": 3
+  },
+  {
+   "symbol": "PEP",
+   "name": "PepsiCo",
+   "magnitude": 3
+  },
+  {
+   "symbol": "CRM",
+   "name": "Salesforce",
+   "magnitude": 3
+  },
+  {
+   "symbol": "ADBE",
+   "name": "Adobe",
+   "magnitude": 3
+  },
+  {
+   "symbol": "CAT",
+   "name": "Caterpillar",
+   "magnitude": 3
+  },
+  {
+   "symbol": "DIS",
+   "name": "Disney",
+   "magnitude": 3
+  },
+  {
+   "symbol": "NKE",
+   "name": "Nike",
+   "magnitude": 3
+  },
+  {
+   "symbol": "MCD",
+   "name": "McDonald's",
+   "magnitude": 3
+  },
+  {
+   "symbol": "BA",
+   "name": "Boeing",
+   "magnitude": 3
+  },
+  {
+   "symbol": "PLTR",
+   "name": "Palantir",
+   "magnitude": 3
+  },
+  {
+   "symbol": "COIN",
+   "name": "Coinbase",
+   "magnitude": 3
+  },
+  {
+   "symbol": "SAP",
+   "name": "SAP",
+   "magnitude": 3
+  },
+  {
+   "symbol": "NVO",
+   "name": "Novo Nordisk",
+   "magnitude": 3
+  },
+  {
+   "symbol": "TM",
+   "name": "Toyota",
+   "magnitude": 3
+  }
+ ]
+}

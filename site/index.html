@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="robots" content="noindex">
+<title>Sisme</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#annonces" aria-label="Sisme, accueil"><img src="icons/mark.svg" alt="" width="46" height="37"><span>Sisme</span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#annonces">Annonces</a><a href="#cours">Cours</a><a href="#infos">Infos</a><a href="#reglages">Réglages</a>
+  </nav>
+  <div class="tools">
+    <span id="fresh" class="fresh" role="status"></span>
+    <button id="refresh" class="icon" title="Actualiser (appui long : nouvelle collecte complète)" aria-label="Actualiser"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
+    <button id="add" class="icon gold" title="Suivre une valeur" aria-label="Suivre une valeur"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<dialog id="dlg" aria-labelledby="dlgt">
+  <div class="dhead"><h2 id="dlgt">Suivre une valeur</h2><button class="icon" id="dclose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <input id="q" type="search" placeholder="Nom ou code : ASML, semi, Bitcoin…" autocomplete="off" aria-label="Rechercher une valeur">
+  <div id="hits"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Sisme a besoin de JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
