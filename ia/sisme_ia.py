@@ -90,14 +90,32 @@ def pick_model():
     if not models:
         raise Stop("Aucun modèle dans LM Studio. Télécharge d'abord Qwen3.5 9B (Q4_K_M).")
     want = os.environ.get("SISME_MODELE")
-    for test in (lambda m: want and want in m["id"], lambda m: m.get("state") == "loaded",
-                 lambda m: "qwen3.5-9b" in m["id"].lower(), lambda m: True):
+    qwen = lambda m: "qwen3.5-9b" in m["id"].lower()
+    loaded = lambda m: m.get("state") == "loaded"
+    for test in (lambda m: want and want in m["id"], lambda m: qwen(m) and loaded(m), qwen, loaded, lambda m: True):
         for m in models:
             if test(m):
-                return m["id"]
+                return m["id"], loaded(m)
+
+def load_model(model):
+    """Charge le modèle avec assez de contexte. Sans effet sur un LM Studio trop ancien."""
+    print("Chargement du modèle...", end=" ", flush=True)
+    try:
+        r = json.loads(http(f"{LM}/api/v1/models/load", {"model": model, "context_length": 8192, "flash_attention": True}, timeout=300))
+        print("ok")
+        return r.get("instance_id")
+    except (OSError, ValueError):
+        print("réglage par défaut")
+        return None
+
+def unload_model(instance):
+    try:
+        http(f"{LM}/api/v1/models/unload", {"instance_id": instance}, timeout=30)
+    except OSError:
+        pass
 
 def ask(model, task, context, schema):
-    body = {"model": model, "temperature": 0.2, "max_tokens": 4000, "stream": False,
+    body = {"model": model, "temperature": 0.2, "max_tokens": 3000, "stream": False,
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": f"{task}\n\n<textes>\n{context}\n</textes>"}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "reponse", "strict": True, "schema": schema}}}
     try:
@@ -288,9 +306,17 @@ def publish(token, new):
 
 def main():
     print("Sisme IA\n--------")
-    model = pick_model()
+    model, ready = pick_model()
     print(f"Modèle : {model}")
     token = get_token("--cle" in sys.argv)
+    instance = None if ready else load_model(model)
+    try:
+        work(model, token)
+    finally:
+        if instance:                                  # rend la mémoire de la carte graphique
+            unload_model(instance)
+
+def work(model, token):
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     events, assets, news = site("events.json"), site("assets.json"), site("news.json")
